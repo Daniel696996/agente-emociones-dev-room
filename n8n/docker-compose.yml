@@ -1,0 +1,24 @@
+# n8n local para la demo Astra
+# Uso: docker compose up -d  (o podman compose up -d)
+# No requiere credenciales ni conexión a modelos externos.
+services:
+  n8n:
+    image: ${ASTRA_N8N_IMAGE:-docker.n8n.io/n8nio/n8n:2.50.11}
+    container_name: astra-n8n
+    restart: unless-stopped
+    ports:
+      - "5678:5678"
+    environment:
+      N8N_SECURE_COOKIE: "false"
+      WEBHOOK_URL: "http://localhost:5678/"
+      GENERIC_TIMEZONE: "America/Bogota"
+      N8N_DIAGNOSTICS_ENABLED: "false"
+      EXECUTIONS_DATA_SAVE_ON_SUCCESS: "none"
+      EXECUTIONS_DATA_SAVE_ON_ERROR: "none"
+      EXECUTIONS_DATA_PRUNE: "true"
+    volumes:
+      - astra_n8n_data:/home/node/.n8n
+
+volumes:
+  astra_n8n_data:
+    name: astra-n8n-data

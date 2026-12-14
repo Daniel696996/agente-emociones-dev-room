@@ -78,6 +78,9 @@ const rutasEsperadas = [
   "ui/styles/overlays.css",
   "n8n/workflow-demo-local.json",
   "n8n/workflow-produccion-astra.json",
+  "n8n/docker-compose.yml",
+  "n8n/ejemplo-entrada.json",
+  "n8n/ejemplo-sin-consentimiento.json",
   "prompts/README.md",
   "prompts/orquestador-astra.md",
   "prompts/subagente-emocional.md",
@@ -92,12 +95,14 @@ const rutasEsperadas = [
   "docs/etica-y-limites.md",
   "docs/contrato-json.md",
   "docs/pruebas-y-verificacion.md",
+  "docs/conectar-n8n.md",
   "scripts/build-demo.mjs",
   "scripts/build-n8n.mjs",
   "scripts/probar-motor.mjs",
   "scripts/probar-n8n.mjs",
   "scripts/verificar-demo.mjs",
-  "scripts/generar-entrega-completa.mjs"
+  "scripts/generar-entrega-completa.mjs",
+  "scripts/n8n-arrancar.sh"
 ];
 
 for (const ruta of rutasEsperadas) {
@@ -387,7 +392,8 @@ const docs = {
   "docs/sesgos-y-casos-de-prueba.md": ["falso positivo", "brevedad", "adversariales", "crisis"],
   "docs/etica-y-limites.md": ["consentimiento", "anonimización", "usos prohibidos", "revisión humana"],
   "docs/contrato-json.md": ["probabilidad.central", "consentimiento", "errores", "versionado"],
-  "docs/pruebas-y-verificacion.md": ["npm run probar", "npm run verificar", "resultado"]
+  "docs/pruebas-y-verificacion.md": ["npm run probar", "npm run verificar", "resultado"],
+  "docs/conectar-n8n.md": ["webhook", "localhost:5678", "Probar", "consentimiento"]
 };
 
 for (const [ruta, terminos] of Object.entries(docs)) {

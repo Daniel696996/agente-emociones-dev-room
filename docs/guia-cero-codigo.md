@@ -130,6 +130,8 @@ Consejos para que la demo sea honesta:
 
 ## 5. Importar el workflow local de n8n (sin credenciales)
 
+> Si quieres que n8n quede corriendo en tu equipo con un solo comando, sigue [`docs/conectar-n8n.md`](conectar-n8n.md). Esta sección es la ruta manual, por si ya tienes n8n abierto.
+
 Este workflow **sí se ejecuta** y devuelve el mismo contrato que la UI. No necesita API keys.
 
 1. Abre n8n en tu navegador (por ejemplo, `http://localhost:5678`).

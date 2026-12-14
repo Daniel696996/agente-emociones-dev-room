@@ -1,0 +1,40 @@
+{
+  "origen": "demo",
+  "participante": {
+    "nombre": "Pepito",
+    "rol": "Aprendiz full-stack",
+    "cohorte": "Riwi · Cohorte 2026-A"
+  },
+  "autoreporte": {
+    "animo": 4,
+    "energia": 4,
+    "estres": 2,
+    "suenoHoras": 7.5
+  },
+  "carga": {
+    "nivel": 2,
+    "horasExtra": 0,
+    "tareasAbiertas": 3
+  },
+  "interaccion": {
+    "mensaje": "Hoy me siento bien. Avancé en la historia de usuario y pedí ayuda cuando la necesité.",
+    "sentimiento": 0.7,
+    "latenciaSegundos": 45,
+    "canal": "check-in-demo"
+  },
+  "contexto": {
+    "ghost": {
+      "activo": true,
+      "cargaReuniones": 35,
+      "interrupciones": 25,
+      "focoProfundoMin": 150
+    },
+    "kalif": {
+      "activo": true,
+      "tendenciaChequeos": 0.6,
+      "senalesDeRetiro": false
+    },
+    "calidadDatos": 92
+  },
+  "consentimiento": true
+}

@@ -131,13 +131,23 @@ scripts/                          Build, pruebas y autoverificación
 
 ## 6. Conectar la UI con n8n
 
+Forma rápida, con Podman o Docker:
+
+```bash
+./scripts/n8n-arrancar.sh
+```
+
+El script descarga n8n, importa `n8n/workflow-demo-local.json`, lo activa y deja el webhook en `http://localhost:5678/webhook/astra/evaluar`.
+
+Ruta manual:
+
 1. Importa `n8n/workflow-demo-local.json` en n8n.
 2. Activa el workflow.
 3. Copia la URL del webhook de producción: `http://localhost:5678/webhook/astra/evaluar`.
 4. En la UI, abre **Integraciones**, pega la URL en **Conectar UI a n8n** y pulsa **Guardar URL**.
 5. Pulsa **Probar**. Si responde, la UI usará n8n para las próximas evaluaciones.
 
-La guía detallada, con la diferencia entre URL de prueba y de producción y la solución de problemas, está en [`docs/guia-cero-codigo.md`](docs/guia-cero-codigo.md).
+La guía detallada, con el arranque, la diferencia entre URL de prueba y de producción y la solución de problemas, está en [`docs/conectar-n8n.md`](docs/conectar-n8n.md).
 
 ---
 
@@ -173,6 +183,7 @@ Prototipo académico de Riwi, Semana 1. No es un producto clínico ni un servici
 ## 9. Documentación
 
 - [Guía cero código](docs/guia-cero-codigo.md) — abrir, presentar e importar sin programar.
+- [Conectar con n8n](docs/conectar-n8n.md) — levantar el workflow local y vincular la UI.
 - [Resumen ejecutivo](docs/resumen-ejecutivo.md) — qué se construyó y por qué.
 - [Roles y flujo](docs/roles-y-flujo.md) — responsabilidades y recorrido de la señal.
 - [Sesgos y casos de prueba](docs/sesgos-y-casos-de-prueba.md) — riesgos, matriz y resultados.
