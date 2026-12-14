@@ -1,0 +1,411 @@
+{
+  "name": "Astra · Blueprint IA (GPT-6.2 Astra)",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## Astra · Blueprint IA\n\n**No ejecutable sin configurar.**\n\nEste workflow documenta la arquitectura con GPT-6.2 Astra y subagentes IA. Para usarlo:\n\n1. Agregá credenciales de un proveedor de modelos en los nodos de modelo.\n2. Reemplazá el modelo placeholder `gpt-6.2-astra` por uno disponible.\n3. Revisá los prompts de `prompts/` y endurecé el parser de salida.\n\nPara la DEMO sin credenciales usá **Astra · Demo local**.",
+        "width": 620,
+        "height": 330,
+        "color": 3
+      },
+      "id": "astra-bp-nota-01",
+      "name": "Nota 01",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -940,
+        -260
+      ],
+      "disabled": false
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "astra/evaluar",
+        "responseMode": "responseNode",
+        "options": {
+          "allowedOrigins": "*"
+        }
+      },
+      "id": "52fc9630-da74-4eb8-a2fc-9630da741eb8",
+      "name": "Webhook del chequeo",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        -300,
+        0
+      ],
+      "webhookId": "a1b2c3d4-0000-4000-8000-000000000001",
+      "disabled": false
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "// Normaliza, valida y anonimiza la entrada. Sin consentimiento no se procesa.\nconst itemEntrada = $input.first().json;\n\nfunction extraerCuerpo(item) {\n  let cuerpo = item && item.body !== undefined ? item.body : item;\n  if (typeof cuerpo === \"string\") {\n    try { cuerpo = JSON.parse(cuerpo); } catch (error) { cuerpo = {}; }\n  }\n  if (cuerpo && cuerpo.entrada) return cuerpo.entrada;\n  return cuerpo || {};\n}\n\nfunction hashSimple(texto) {\n  let hash = 2166136261;\n  const cadena = String(texto == null ? \"\" : texto);\n  for (let i = 0; i < cadena.length; i += 1) {\n    hash ^= cadena.charCodeAt(i);\n    hash = Math.imul(hash, 16777619);\n  }\n  return (hash >>> 0).toString(16).toUpperCase().padStart(8, \"0\").slice(0, 4);\n}\n\nfunction limitar(valor, minimo, maximo) {\n  return Math.min(maximo, Math.max(minimo, valor));\n}\n\nfunction numeroSiExiste(valor, minimo, maximo) {\n  if (valor === undefined || valor === null || valor === \"\") return undefined;\n  const n = Number(valor);\n  if (!Number.isFinite(n)) return undefined;\n  return limitar(n, minimo, maximo);\n}\n\nconst AVISO = \"Estimación orientativa de baja disponibilidad. No es un diagnóstico clínico, una evaluación de desempeño ni una predicción individual exacta. Prohibido usarla para sanciones, ranking o decisiones de contratación. La decisión final es humana.\";\nconst bruto = extraerCuerpo(itemEntrada);\n\nif (bruto.consentimiento !== true) {\n  return [{ json: {\n    consentimiento: false,\n    bloqueado: true,\n    motivo: \"Se requiere consentimiento explícito para evaluar señales. No se procesó ningún dato.\",\n    aviso: AVISO\n  } }];\n}\n\nconst participante = bruto.participante || {};\nconst nombre = String(participante.nombre || \"Participante\").trim();\nconst rol = String(participante.rol || \"Aprendiz\").trim();\nconst cohorte = String(participante.cohorte || \"Sala de entrenamiento\").trim();\nconst alias = (nombre.charAt(0) || \"P\").toUpperCase() + \"•\" + hashSimple(nombre + \"|\" + rol);\nconst ahora = new Date();\nconst requestId = \"ASTRA-\" + ahora.toISOString().slice(0, 10).replace(/-/g, \"\") + \"-\" + hashSimple(nombre + ahora.getTime());\n\nconst autoBruto = bruto.autoreporte || {};\nconst cargaBruta = bruto.carga || {};\nconst interaccionBruta = bruto.interaccion || {};\nconst contextoBruto = bruto.contexto || {};\nconst ghostBruto = contextoBruto.ghost || {};\nconst kalifBruto = contextoBruto.kalif || {};\n\nconst autoreporte = {};\nconst animo = numeroSiExiste(autoBruto.animo, 1, 5);\nconst energia = numeroSiExiste(autoBruto.energia, 1, 5);\nconst estres = numeroSiExiste(autoBruto.estres, 0, 10);\nconst suenoHoras = numeroSiExiste(autoBruto.suenoHoras, 0, 14);\nif (animo !== undefined) autoreporte.animo = animo;\nif (energia !== undefined) autoreporte.energia = energia;\nif (estres !== undefined) autoreporte.estres = estres;\nif (suenoHoras !== undefined) autoreporte.suenoHoras = suenoHoras;\n\nconst carga = {};\nconst nivelCarga = numeroSiExiste(cargaBruta.nivel, 1, 5);\nconst horasExtra = numeroSiExiste(cargaBruta.horasExtra, 0, 12);\nconst tareasAbiertas = numeroSiExiste(cargaBruta.tareasAbiertas, 0, 50);\nif (nivelCarga !== undefined) carga.nivel = nivelCarga;\nif (horasExtra !== undefined) carga.horasExtra = horasExtra;\nif (tareasAbiertas !== undefined) carga.tareasAbiertas = tareasAbiertas;\n\nconst interaccion = { canal: \"n8n-webhook\" };\nif (interaccionBruta.mensaje !== undefined) interaccion.mensaje = String(interaccionBruta.mensaje).slice(0, 1000);\nconst sentimiento = numeroSiExiste(interaccionBruta.sentimiento, -1, 1);\nconst latencia = numeroSiExiste(interaccionBruta.latenciaSegundos, 0, 3600);\nif (sentimiento !== undefined) interaccion.sentimiento = sentimiento;\nif (latencia !== undefined) interaccion.latenciaSegundos = latencia;\n\nconst contexto = {\n  ghost: { activo: ghostBruto.activo === true },\n  kalif: { activo: kalifBruto.activo === true, senalesDeRetiro: kalifBruto.senalesDeRetiro === true }\n};\nconst reuniones = numeroSiExiste(ghostBruto.cargaReuniones, 0, 100);\nconst interrupciones = numeroSiExiste(ghostBruto.interrupciones, 0, 100);\nconst foco = numeroSiExiste(ghostBruto.focoProfundoMin, 0, 480);\nif (reuniones !== undefined) contexto.ghost.cargaReuniones = reuniones;\nif (interrupciones !== undefined) contexto.ghost.interrupciones = interrupciones;\nif (foco !== undefined) contexto.ghost.focoProfundoMin = foco;\nconst tendencia = numeroSiExiste(kalifBruto.tendenciaChequeos, -1, 1);\nif (tendencia !== undefined) contexto.kalif.tendenciaChequeos = tendencia;\nconst calidad = numeroSiExiste(contextoBruto.calidadDatos, 0, 100);\nif (calidad !== undefined) contexto.calidadDatos = calidad;\n\nconst entrada = {\n  origen: \"n8n\",\n  requestId,\n  participante: { nombre: \"Anonimizado\", alias, rol, cohorte },\n  autoreporte,\n  carga,\n  interaccion,\n  contexto,\n  consentimiento: true\n};\n\nreturn [{ json: { consentimiento: true, entrada, alias, requestId, recibidoEn: ahora.toISOString() } }];"
+      },
+      "id": "630da741-eb85-4fc9-a30d-a741eb852fc9",
+      "name": "Normalizar y anonimizar",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -60,
+        0
+      ],
+      "disabled": false
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "astra-consentimiento",
+              "leftValue": "={{ $json.consentimiento }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "741eb852-fc96-40da-a41e-b852fc9630da",
+      "name": "¿Hay consentimiento?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        180,
+        0
+      ],
+      "disabled": false
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ JSON.stringify($json.entrada) }}",
+        "options": {
+          "systemMessage": "Eres el subagente emocional de Astra, una DEMO ética de una sala de entrenamiento de desarrollo.\nRecibes un chequeo anonimizado en JSON. Analiza solo autoreporte y tono de interacción.\nNo emitas diagnósticos, no infieras condiciones de salud y no uses atributos protegidos.\nDevuelve un párrafo breve en español con: lectura orientativa, señales observadas y límite explícito.\nLa brevedad de la respuesta no es un síntoma: solo baja la confianza."
+        }
+      },
+      "id": "852fc963-0da7-41eb-a52f-c9630da741eb",
+      "name": "Agente emocional",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        430,
+        -220
+      ],
+      "disabled": false
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ JSON.stringify($json.entrada) }}",
+        "options": {
+          "systemMessage": "Eres el subagente de sesgos y riesgos psicoemocionales de Astra.\nAudita el chequeo anonimizado antes de que se calcule cualquier probabilidad.\nRevisa: uso de atributos protegidos, brevedad, datos faltantes, coherencia entre fuentes y uso previsto.\nNo calcules un diagnóstico. No propongas sanciones, ranking ni decisiones automáticas.\nDevuelve un párrafo breve en español con los controles en atención y una recomendación de cautela."
+        }
+      },
+      "id": "9630da74-1eb8-42fc-a630-da741eb852fc",
+      "name": "Agente de sesgos",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        430,
+        0
+      ],
+      "disabled": false
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ JSON.stringify($json.entrada) }}",
+        "options": {
+          "systemMessage": "Eres el subagente de contexto operativo de Astra.\nRecibes señales autorizadas de Ghost (agenda, interrupciones, foco) y Kalif (tono y tendencia de chequeos).\nResume solo lo que está presente. Si una fuente está desactivada o falta un dato, decláralo; nunca lo inventes.\nNo interpretes productividad ni talento. Devuelve un párrafo breve en español."
+        }
+      },
+      "id": "a741eb85-2fc9-430d-a741-eb852fc9630d",
+      "name": "Agente de contexto",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        430,
+        220
+      ],
+      "disabled": false
+    },
+    {
+      "parameters": {
+        "model": "gpt-6.2-astra",
+        "options": {
+          "temperature": 0.2
+        }
+      },
+      "id": "b852fc96-30da-441e-a852-fc9630da741e",
+      "name": "GPT-6.2 Astra (placeholder)",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        430,
+        470
+      ],
+      "disabled": false
+    },
+    {
+      "parameters": {
+        "numberInputs": 3
+      },
+      "id": "c9630da7-41eb-452f-a963-0da741eb852f",
+      "name": "Unir lecturas IA",
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3,
+      "position": [
+        700,
+        0
+      ],
+      "disabled": false
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ JSON.stringify($input.all().map(item => item.json)) }}",
+        "options": {
+          "systemMessage": "Eres GPT-6.2 Astra, orquestador de una DEMO ética de disponibilidad en una sala de entrenamiento.\nRecibes la entrada anonimizada y tres lecturas de subagentes: emocional, sesgos y contexto.\nConsolida una estimación ORIENTATIVA de baja disponibilidad. Nunca emitas un diagnóstico clínico ni una sentencia.\nDevuelve SOLO un JSON válido, sin markdown, con este contrato:\n{\n  \"probabilidad\": { \"central\": 0-100, \"rango\": [min, max], \"nivel\": \"bajo|moderado|elevado|alerta\", \"etiqueta\": \"...\", \"descripcion\": \"...\", \"semantica\": \"...\", \"calibracion\": \"...\" },\n  \"factores\": [ { \"id\": \"...\", \"nombre\": \"...\", \"puntaje\": 0-100, \"direccion\": \"protector|neutral|carga\", \"activo\": true, \"evidencia\": \"...\" } ],\n  \"factoresClave\": [\"...\"], \"calidadSenal\": { \"claridad\": \"alta|media|baja\", \"cobertura\": \"...\", \"fuentes\": [\"...\"], \"datosFaltantes\": [], \"nota\": \"...\" },\n  \"auditoriaSesgos\": { \"nivel\": \"bajo|medio|alto\", \"controles\": [], \"requiereRevisionHumana\": true, \"nota\": \"...\" },\n  \"recomendacion\": { \"titulo\": \"...\", \"resumen\": \"...\", \"acciones\": [\"...\"], \"evitar\": [\"...\"], \"senalRiesgoInmediato\": \"...\" },\n  \"aviso\": \"...\", \"trazabilidad\": { \"motor\": \"...\", \"subagentes\": [\"emocional\",\"sesgos\",\"contexto\"] }\n}\nEl aviso debe decir que es orientativo, no clínico y que la decisión final es humana.\nSi hay riesgo inmediato, recomienda el protocolo humano y los servicios de emergencia."
+        }
+      },
+      "id": "da741eb8-52fc-4630-aa74-1eb852fc9630",
+      "name": "Orquestador GPT-6.2 Astra",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        940,
+        0
+      ],
+      "disabled": false
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "// El agente debe devolver SOLO JSON. Se limpian cercas de markdown y se valida.\nconst item = $input.first().json;\nconst texto = String(item.output || item.text || item.response || item.content || \"\").trim();\nconst limpio = texto.replace(/^```(?:json)?/i, \"\").replace(/```$/, \"\").trim();\nlet resultado;\ntry {\n  resultado = JSON.parse(limpio);\n} catch (error) {\n  throw new Error(\"El orquestador no devolvió JSON válido: \" + error.message);\n}\nconst requeridos = [\"probabilidad\", \"factores\", \"calidadSenal\", \"auditoriaSesgos\", \"recomendacion\", \"aviso\"];\nconst faltan = requeridos.filter((campo) => resultado[campo] === undefined);\nif (faltan.length) throw new Error(\"Contrato IA incompleto: faltan \" + faltan.join(\", \"));\nreturn [{ json: { respuesta: resultado, meta: { modo: \"n8n-blueprint-ia\", contrato: \"v1.0.0-demo\" } } }];"
+      },
+      "id": "eb852fc9-630d-4741-ab85-2fc9630da741",
+      "name": "Parsear y validar contrato",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1200,
+        0
+      ],
+      "disabled": false
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ $json }}",
+        "options": {
+          "responseCode": 200,
+          "responseHeaders": {
+            "entries": [
+              {
+                "name": "Access-Control-Allow-Origin",
+                "value": "*"
+              },
+              {
+                "name": "Cache-Control",
+                "value": "no-store"
+              }
+            ]
+          }
+        }
+      },
+      "id": "fc9630da-741e-4852-ac96-30da741eb852",
+      "name": "Responder a la UI",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        1450,
+        0
+      ],
+      "disabled": false
+    },
+    {
+      "parameters": {
+        "content": "### Credenciales\n\nEl nodo de modelo no trae credenciales a propósito. El blueprint se importa para inspección y se activa solo después de configurar un proveedor real. No se usa en la DEMO local.",
+        "width": 520,
+        "height": 170,
+        "color": 3
+      },
+      "id": "astra-bp-nota-02",
+      "name": "Nota 02",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        380,
+        620
+      ],
+      "disabled": false
+    }
+  ],
+  "connections": {
+    "Webhook del chequeo": {
+      "main": [
+        [
+          {
+            "node": "Normalizar y anonimizar",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Normalizar y anonimizar": {
+      "main": [
+        [
+          {
+            "node": "¿Hay consentimiento?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "¿Hay consentimiento?": {
+      "main": [
+        [
+          {
+            "node": "Agente emocional",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Agente de sesgos",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Agente de contexto",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Responder a la UI",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Agente emocional": {
+      "main": [
+        [
+          {
+            "node": "Unir lecturas IA",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Agente de sesgos": {
+      "main": [
+        [
+          {
+            "node": "Unir lecturas IA",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Agente de contexto": {
+      "main": [
+        [
+          {
+            "node": "Unir lecturas IA",
+            "type": "main",
+            "index": 2
+          }
+        ]
+      ]
+    },
+    "GPT-6.2 Astra (placeholder)": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Agente emocional",
+            "type": "ai_languageModel",
+            "index": 0
+          },
+          {
+            "node": "Agente de sesgos",
+            "type": "ai_languageModel",
+            "index": 0
+          },
+          {
+            "node": "Agente de contexto",
+            "type": "ai_languageModel",
+            "index": 0
+          },
+          {
+            "node": "Orquestador GPT-6.2 Astra",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Unir lecturas IA": {
+      "main": [
+        [
+          {
+            "node": "Orquestador GPT-6.2 Astra",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Orquestador GPT-6.2 Astra": {
+      "main": [
+        [
+          {
+            "node": "Parsear y validar contrato",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Parsear y validar contrato": {
+      "main": [
+        [
+          {
+            "node": "Responder a la UI",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "7b2d4e6f-0000-4000-8000-000000000002",
+  "meta": {
+    "templateCredsSetupCompleted": false
+  },
+  "tags": [],
+  "pinData": {}
+}

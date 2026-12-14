@@ -1,0 +1,356 @@
+{
+  "name": "Astra · Demo local (sin credenciales)",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## Astra · Demo local (sin credenciales)\n\nEsta ruta **sí se ejecuta** al importarla.\n\n1. Activá el workflow.\n2. Enviá un POST a `/webhook/astra/evaluar` o usá el formulario de la UI.\n3. El webhook responde con el contrato JSON.\n\nEl nodo **Orquestador Astra** contiene el mismo motor determinista que `agent-logic/motor.js`. No llama a ningún modelo externo: GPT-6.2 Astra se simula.\n\nSin consentimiento, el flujo responde un bloqueo y no calcula nada.",
+        "width": 620,
+        "height": 330,
+        "color": 5
+      },
+      "id": "astra-nota-01",
+      "name": "Nota 01",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -940,
+        -260
+      ],
+      "disabled": false
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "astra/evaluar",
+        "responseMode": "responseNode",
+        "options": {
+          "allowedOrigins": "*"
+        }
+      },
+      "id": "1eb852fc-9630-4a74-aeb8-52fc9630da74",
+      "name": "Webhook del chequeo",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        -300,
+        0
+      ],
+      "webhookId": "a1b2c3d4-0000-4000-8000-000000000001",
+      "disabled": false
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "// Normaliza, valida y anonimiza la entrada. Sin consentimiento no se procesa.\nconst itemEntrada = $input.first().json;\n\nfunction extraerCuerpo(item) {\n  let cuerpo = item && item.body !== undefined ? item.body : item;\n  if (typeof cuerpo === \"string\") {\n    try { cuerpo = JSON.parse(cuerpo); } catch (error) { cuerpo = {}; }\n  }\n  if (cuerpo && cuerpo.entrada) return cuerpo.entrada;\n  return cuerpo || {};\n}\n\nfunction hashSimple(texto) {\n  let hash = 2166136261;\n  const cadena = String(texto == null ? \"\" : texto);\n  for (let i = 0; i < cadena.length; i += 1) {\n    hash ^= cadena.charCodeAt(i);\n    hash = Math.imul(hash, 16777619);\n  }\n  return (hash >>> 0).toString(16).toUpperCase().padStart(8, \"0\").slice(0, 4);\n}\n\nfunction limitar(valor, minimo, maximo) {\n  return Math.min(maximo, Math.max(minimo, valor));\n}\n\nfunction numeroSiExiste(valor, minimo, maximo) {\n  if (valor === undefined || valor === null || valor === \"\") return undefined;\n  const n = Number(valor);\n  if (!Number.isFinite(n)) return undefined;\n  return limitar(n, minimo, maximo);\n}\n\nconst AVISO = \"Estimación orientativa de baja disponibilidad. No es un diagnóstico clínico, una evaluación de desempeño ni una predicción individual exacta. Prohibido usarla para sanciones, ranking o decisiones de contratación. La decisión final es humana.\";\nconst bruto = extraerCuerpo(itemEntrada);\n\nif (bruto.consentimiento !== true) {\n  return [{ json: {\n    consentimiento: false,\n    bloqueado: true,\n    motivo: \"Se requiere consentimiento explícito para evaluar señales. No se procesó ningún dato.\",\n    aviso: AVISO\n  } }];\n}\n\nconst participante = bruto.participante || {};\nconst nombre = String(participante.nombre || \"Participante\").trim();\nconst rol = String(participante.rol || \"Aprendiz\").trim();\nconst cohorte = String(participante.cohorte || \"Sala de entrenamiento\").trim();\nconst alias = (nombre.charAt(0) || \"P\").toUpperCase() + \"•\" + hashSimple(nombre + \"|\" + rol);\nconst ahora = new Date();\nconst requestId = \"ASTRA-\" + ahora.toISOString().slice(0, 10).replace(/-/g, \"\") + \"-\" + hashSimple(nombre + ahora.getTime());\n\nconst autoBruto = bruto.autoreporte || {};\nconst cargaBruta = bruto.carga || {};\nconst interaccionBruta = bruto.interaccion || {};\nconst contextoBruto = bruto.contexto || {};\nconst ghostBruto = contextoBruto.ghost || {};\nconst kalifBruto = contextoBruto.kalif || {};\n\nconst autoreporte = {};\nconst animo = numeroSiExiste(autoBruto.animo, 1, 5);\nconst energia = numeroSiExiste(autoBruto.energia, 1, 5);\nconst estres = numeroSiExiste(autoBruto.estres, 0, 10);\nconst suenoHoras = numeroSiExiste(autoBruto.suenoHoras, 0, 14);\nif (animo !== undefined) autoreporte.animo = animo;\nif (energia !== undefined) autoreporte.energia = energia;\nif (estres !== undefined) autoreporte.estres = estres;\nif (suenoHoras !== undefined) autoreporte.suenoHoras = suenoHoras;\n\nconst carga = {};\nconst nivelCarga = numeroSiExiste(cargaBruta.nivel, 1, 5);\nconst horasExtra = numeroSiExiste(cargaBruta.horasExtra, 0, 12);\nconst tareasAbiertas = numeroSiExiste(cargaBruta.tareasAbiertas, 0, 50);\nif (nivelCarga !== undefined) carga.nivel = nivelCarga;\nif (horasExtra !== undefined) carga.horasExtra = horasExtra;\nif (tareasAbiertas !== undefined) carga.tareasAbiertas = tareasAbiertas;\n\nconst interaccion = { canal: \"n8n-webhook\" };\nif (interaccionBruta.mensaje !== undefined) interaccion.mensaje = String(interaccionBruta.mensaje).slice(0, 1000);\nconst sentimiento = numeroSiExiste(interaccionBruta.sentimiento, -1, 1);\nconst latencia = numeroSiExiste(interaccionBruta.latenciaSegundos, 0, 3600);\nif (sentimiento !== undefined) interaccion.sentimiento = sentimiento;\nif (latencia !== undefined) interaccion.latenciaSegundos = latencia;\n\nconst contexto = {\n  ghost: { activo: ghostBruto.activo === true },\n  kalif: { activo: kalifBruto.activo === true, senalesDeRetiro: kalifBruto.senalesDeRetiro === true }\n};\nconst reuniones = numeroSiExiste(ghostBruto.cargaReuniones, 0, 100);\nconst interrupciones = numeroSiExiste(ghostBruto.interrupciones, 0, 100);\nconst foco = numeroSiExiste(ghostBruto.focoProfundoMin, 0, 480);\nif (reuniones !== undefined) contexto.ghost.cargaReuniones = reuniones;\nif (interrupciones !== undefined) contexto.ghost.interrupciones = interrupciones;\nif (foco !== undefined) contexto.ghost.focoProfundoMin = foco;\nconst tendencia = numeroSiExiste(kalifBruto.tendenciaChequeos, -1, 1);\nif (tendencia !== undefined) contexto.kalif.tendenciaChequeos = tendencia;\nconst calidad = numeroSiExiste(contextoBruto.calidadDatos, 0, 100);\nif (calidad !== undefined) contexto.calidadDatos = calidad;\n\nconst entrada = {\n  origen: \"n8n\",\n  requestId,\n  participante: { nombre: \"Anonimizado\", alias, rol, cohorte },\n  autoreporte,\n  carga,\n  interaccion,\n  contexto,\n  consentimiento: true\n};\n\nreturn [{ json: { consentimiento: true, entrada, alias, requestId, recibidoEn: ahora.toISOString() } }];"
+      },
+      "id": "2fc9630d-a741-4b85-afc9-630da741eb85",
+      "name": "Normalizar y anonimizar",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -60,
+        0
+      ],
+      "disabled": false
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "astra-consentimiento",
+              "leftValue": "={{ $json.consentimiento }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "30da741e-b852-4c96-a0da-741eb852fc96",
+      "name": "¿Hay consentimiento?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        180,
+        0
+      ],
+      "disabled": false
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "// Subagente emocional: lee autoreporte y tono. No diagnostica.\nconst entrada = $json.entrada || {};\nconst auto = entrada.autoreporte || {};\nconst interaccion = entrada.interaccion || {};\nconst animo = Number.isFinite(Number(auto.animo)) ? Number(auto.animo) : 3;\nconst energia = Number.isFinite(Number(auto.energia)) ? Number(auto.energia) : 3;\nconst estres = Number.isFinite(Number(auto.estres)) ? Number(auto.estres) : 5;\nconst tono = Number.isFinite(Number(interaccion.sentimiento)) ? Number(interaccion.sentimiento) : 0;\nconst riesgoAnimo = ((5 - animo) / 4) * 100;\nconst riesgoEnergia = ((5 - energia) / 4) * 100;\nconst riesgoEstres = estres * 10;\nconst puntaje = Math.round((riesgoAnimo * 0.4) + (riesgoEnergia * 0.35) + (riesgoEstres * 0.25));\nconst lectura = puntaje >= 65\n  ? \"El autoreporte muestra carga alta y merece una conversación hoy.\"\n  : puntaje >= 40\n    ? \"Hay señales moderadas que conviene validar con la persona.\"\n    : \"El autoreporte no muestra una carga crítica hoy.\";\nreturn [{ json: {\n  agente: \"emocional\",\n  alias: entrada.participante ? entrada.participante.alias : \"—\",\n  puntajeOrientativo: puntaje,\n  lectura,\n  senales: { animo, energia, estres, tono },\n  limite: \"No es un diagnóstico ni una medición clínica.\"\n} }];"
+      },
+      "id": "41eb852f-c963-4da7-a1eb-852fc9630da7",
+      "name": "Subagente emocional",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        430,
+        -220
+      ],
+      "disabled": false
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "// Subagente de sesgos: audita atributos, brevedad, datos faltantes y uso previsto.\nconst entrada = $json.entrada || {};\nconst texto = String((entrada.interaccion && entrada.interaccion.mensaje) || \"\").trim();\nconst breve = texto.length < 40;\nconst faltantes = [];\nconst auto = entrada.autoreporte || {};\nconst carga = entrada.carga || {};\nif (auto.animo === undefined) faltantes.push(\"ánimo\");\nif (auto.energia === undefined) faltantes.push(\"energía\");\nif (auto.estres === undefined) faltantes.push(\"estrés\");\nif (auto.suenoHoras === undefined) faltantes.push(\"sueño\");\nif (carga.nivel === undefined) faltantes.push(\"carga\");\nif (!texto) faltantes.push(\"respuesta abierta\");\nreturn [{ json: {\n  agente: \"sesgos\",\n  atributosProtegidos: \"excluidos del cálculo\",\n  brevedad: breve ? \"atencion\" : \"ok\",\n  faltantes,\n  usoPrevisto: \"orientativo; prohibido sancionar, rankear o decidir automáticamente\",\n  lectura: breve\n    ? \"La respuesta es breve: se suma incertidumbre, nunca riesgo.\"\n    : \"La longitud permite una lectura orientativa; el texto no se usa de forma literal.\",\n  nota: \"La auditoría no certifica ausencia total de sesgo.\"\n} }];"
+      },
+      "id": "52fc9630-da74-4eb8-a2fc-9630da741eb8",
+      "name": "Subagente de sesgos",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        430,
+        0
+      ],
+      "disabled": false
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "// Subagente de contexto: resume Ghost y Kalif sin inventar datos.\nconst entrada = $json.entrada || {};\nconst contexto = entrada.contexto || {};\nconst ghost = contexto.ghost || {};\nconst kalif = contexto.kalif || {};\nconst partes = [];\nif (ghost.activo) {\n  partes.push(\"Agenda \" + (ghost.cargaReuniones === undefined ? \"sin dato\" : ghost.cargaReuniones + \"%\"));\n  partes.push(\"Interrupciones \" + (ghost.interrupciones === undefined ? \"sin dato\" : ghost.interrupciones + \"%\"));\n  partes.push(\"Foco \" + (ghost.focoProfundoMin === undefined ? \"sin dato\" : ghost.focoProfundoMin + \" min\"));\n} else {\n  partes.push(\"Ghost desactivado\");\n}\nif (kalif.activo) {\n  partes.push(\"Tendencia \" + (kalif.tendenciaChequeos === undefined ? \"sin dato\" : kalif.tendenciaChequeos));\n  if (kalif.senalesDeRetiro) partes.push(\"Señal de retiro observada\");\n} else {\n  partes.push(\"Kalif desactivado\");\n}\nreturn [{ json: {\n  agente: \"contexto\",\n  ghostActivo: ghost.activo === true,\n  kalifActivo: kalif.activo === true,\n  lectura: partes.join(\" · \"),\n  nota: \"Si una fuente está apagada, el motor la excluye y amplía la incertidumbre.\"\n} }];"
+      },
+      "id": "630da741-eb85-4fc9-a30d-a741eb852fc9",
+      "name": "Subagente de contexto",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        430,
+        220
+      ],
+      "disabled": false
+    },
+    {
+      "parameters": {
+        "numberInputs": 3
+      },
+      "id": "741eb852-fc96-40da-a41e-b852fc9630da",
+      "name": "Unir lecturas",
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3,
+      "position": [
+        700,
+        0
+      ],
+      "disabled": false
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "function crearMotorAstra() {\n  \"use strict\";\n\n  const VERSION = \"1.0.0-demo\";\n  const PESOS = {\n    autoreporte: 0.32,\n    descanso: 0.30,\n    interaccion: 0.16,\n    contexto: 0.22\n  };\n\n  const BANDAS = [\n    {\n      nivel: \"bajo\",\n      etiqueta: \"Bajo\",\n      min: 0,\n      max: 29,\n      rangoTexto: \"0–29%\",\n      descripcion: \"Las señales observadas no sugieren una carga crítica hoy.\"\n    },\n    {\n      nivel: \"moderado\",\n      etiqueta: \"Moderado\",\n      min: 30,\n      max: 49,\n      rangoTexto: \"30–49%\",\n      descripcion: \"Hay señales que conviene conversar y observar durante el día.\"\n    },\n    {\n      nivel: \"elevado\",\n      etiqueta: \"Elevado\",\n      min: 50,\n      max: 69,\n      rangoTexto: \"50–69%\",\n      descripcion: \"Varias señales apuntan a sobrecarga; se recomienda apoyo y ajuste de carga.\"\n    },\n    {\n      nivel: \"alerta\",\n      etiqueta: \"Alerta preventiva\",\n      min: 70,\n      max: 100,\n      rangoTexto: \"70–100%\",\n      descripcion: \"El conjunto de señales sugiere atención preventiva hoy. No es un diagnóstico.\"\n    }\n  ];\n\n  const AVISO = \"Estimación orientativa de baja disponibilidad. No es un diagnóstico clínico, una evaluación de desempeño ni una predicción individual exacta. Prohibido usarla para sanciones, ranking o decisiones de contratación. La decisión final es humana.\";\n\n  const SENAL_RIESGO_INMEDIATO = \"Si observas riesgo inmediato, sigue el protocolo humano de tu institución y contacta a los servicios de emergencia correspondientes. Esta herramienta no detecta crisis.\";\n\n  const clamp = (valor, min, max) => Math.min(max, Math.max(min, valor));\n\n  const numero = (valor, porDefecto) => {\n    const n = Number(valor);\n    return Number.isFinite(n) ? n : porDefecto;\n  };\n\n  const redondear = (valor, decimales) => {\n    const factor = Math.pow(10, decimales == null ? 0 : decimales);\n    return Math.round(valor * factor) / factor;\n  };\n\n  const hashSimple = (texto) => {\n    let hash = 2166136261;\n    const cadena = String(texto == null ? \"\" : texto);\n    for (let i = 0; i < cadena.length; i += 1) {\n      hash ^= cadena.charCodeAt(i);\n      hash = Math.imul(hash, 16777619);\n    }\n    return (hash >>> 0).toString(16).toUpperCase().padStart(8, \"0\").slice(0, 4);\n  };\n\n  const crearAlias = (nombre, rol) => {\n    const limpio = String(nombre || \"participante\").trim();\n    const inicial = (limpio.charAt(0) || \"P\").toUpperCase();\n    return inicial + \"•\" + hashSimple(limpio + \"|\" + String(rol || \"\"));\n  };\n\n  const crearRequestId = (nombre) => {\n    const ahora = new Date();\n    const fecha = ahora.toISOString().slice(0, 10).replace(/-/g, \"\");\n    return \"ASTRA-\" + fecha + \"-\" + hashSimple(String(nombre || \"demo\") + ahora.getTime());\n  };\n\n  const bandaDe = (probabilidad) => {\n    return BANDAS.find((banda) => probabilidad <= banda.max) || BANDAS[BANDAS.length - 1];\n  };\n\n  const direccionDe = (puntaje) => {\n    if (puntaje <= 35) return \"protector\";\n    if (puntaje <= 60) return \"neutral\";\n    return \"carga\";\n  };\n\n  const etiquetaDireccion = (direccion) => {\n    if (direccion === \"protector\") return \"Señal protectora\";\n    if (direccion === \"carga\") return \"Aumenta la carga\";\n    return \"Señal neutral\";\n  };\n\n  const evidenciaAutoreporte = (auto) =>\n    \"Ánimo \" + auto.animo + \"/5 · Energía \" + auto.energia + \"/5 · Estrés \" + auto.estres + \"/10\";\n\n  const evidenciaDescanso = (carga, auto) =>\n    \"Sueño \" + auto.suenoHoras + \" h · Carga \" + carga.nivel + \"/5 · \" + carga.horasExtra + \" h extra\";\n\n  const evidenciaInteraccion = (interaccion) => {\n    const tono = numero(interaccion.sentimiento, 0);\n    const largo = String(interaccion.mensaje || \"\").trim().length;\n    return \"Tono estimado \" + (tono > 0 ? \"+\" : \"\") + tono.toFixed(2) + \" · \" +\n      largo + \" caracteres\" + (largo < 40 ? \" · texto breve (solo incertidumbre)\" : \"\");\n  };\n\n  const evidenciaContexto = (contexto, ghostActivo, kalifActivo) => {\n    const partes = [];\n    if (ghostActivo) {\n      partes.push(\"Agenda \" + contexto.ghost.cargaReuniones + \"%\");\n      partes.push(\"Interrupciones \" + contexto.ghost.interrupciones + \"%\");\n      partes.push(\"Foco \" + contexto.ghost.focoProfundoMin + \" min\");\n    } else {\n      partes.push(\"Ghost desactivado\");\n    }\n    if (kalifActivo) {\n      const tendencia = numero(contexto.kalif.tendenciaChequeos, 0);\n      partes.push(\"Tendencia \" + (tendencia > 0 ? \"+\" : \"\") + tendencia.toFixed(1));\n    } else {\n      partes.push(\"Kalif desactivado\");\n    }\n    return partes.join(\" · \");\n  };\n\n  const faltantesDeEntrada = (entrada) => {\n    const faltantes = [];\n    const auto = entrada.autoreporte || {};\n    const carga = entrada.carga || {};\n    const contexto = entrada.contexto || {};\n    const interaccion = entrada.interaccion || {};\n    if (!entrada.participante || !String(entrada.participante.nombre || \"\").trim()) faltantes.push(\"nombre del participante\");\n    if (!Number.isFinite(Number(auto.animo))) faltantes.push(\"estado de ánimo\");\n    if (!Number.isFinite(Number(auto.energia))) faltantes.push(\"energía\");\n    if (!Number.isFinite(Number(auto.estres))) faltantes.push(\"estrés\");\n    if (!Number.isFinite(Number(auto.suenoHoras))) faltantes.push(\"horas de sueño\");\n    if (!Number.isFinite(Number(carga.nivel))) faltantes.push(\"nivel de carga\");\n    if (!Number.isFinite(Number(carga.horasExtra))) faltantes.push(\"horas extra\");\n    if (!String(interaccion.mensaje || \"\").trim()) faltantes.push(\"respuesta abierta\");\n    if (contexto.ghost && contexto.ghost.activo) {\n      if (!Number.isFinite(Number(contexto.ghost.cargaReuniones))) faltantes.push(\"agenda Ghost\");\n      if (!Number.isFinite(Number(contexto.ghost.interrupciones))) faltantes.push(\"interrupciones Ghost\");\n    }\n    if (contexto.kalif && contexto.kalif.activo) {\n      if (!Number.isFinite(Number(interaccion.sentimiento))) faltantes.push(\"tono estimado por Kalif\");\n    }\n    return faltantes;\n  };\n\n  const construirRecomendacion = (nivel, factores, contexto, entrada) => {\n    const auto = entrada.autoreporte || {};\n    const carga = entrada.carga || {};\n    const interaccion = entrada.interaccion || {};\n    const acciones = [];\n    const dormido = numero(auto.suenoHoras, 7);\n    const cargaNivel = numero(carga.nivel, 2);\n    const extra = numero(carga.horasExtra, 0);\n    const contextoScore = factores.find((f) => f.id === \"contexto\");\n    const fuentesActivas = contextoScore && contextoScore.activo;\n    const kalifActivo = contexto.kalif && contexto.kalif.activo === true;\n    const tono = kalifActivo ? numero(interaccion.sentimiento, 0) : 0;\n\n    if (dormido < 6) {\n      acciones.push(\"Pregunta por el descanso y ofrece una pausa activa hoy; evita convertirlo en un interrogatorio.\");\n    }\n    if (cargaNivel >= 4 || extra >= 2) {\n      acciones.push(\"Revisa prioridades con la persona y redistribuye entregables no críticos.\");\n    }\n    if (tono < -0.2 || (contexto.kalif && contexto.kalif.senalesDeRetiro)) {\n      acciones.push(\"Abre un espacio de escucha 1:1 y no presiones a compartir detalles personales.\");\n    }\n    if (fuentesActivas && contextoScore.puntaje >= 65) {\n      acciones.push(\"Protege un bloque sin reuniones para recuperar foco y reduce interrupciones evitables.\");\n    }\n\n    const base = {\n      bajo: {\n        titulo: \"Mantener el acompañamiento habitual\",\n        resumen: \"No aparecen señales de sobrecarga relevantes hoy. El resultado es orientativo y puede cambiar durante el día.\",\n        acciones: [\n          \"Comparte el resultado con la persona y pregúntale si coincide con cómo se siente.\",\n          \"Mantén los check-ins habituales y refuerza lo que está funcionando.\",\n          \"Recuerda que un día estable no invalida necesidades de apoyo posteriores.\"\n        ]\n      },\n      moderado: {\n        titulo: \"Conversación breve y ajuste preventivo\",\n        resumen: \"Hay señales que merecen una conversación, sin convertirlas en una etiqueta.\",\n        acciones: [\n          \"Reserva 10 minutos para una conversación 1:1 enfocada en bienestar, no en desempeño.\",\n          \"Pregunta qué necesita para priorizar el día y ofrece una flexibilidad concreta.\",\n          \"Revisa descanso y carga de la semana junto con la persona.\"\n        ]\n      },\n      elevado: {\n        titulo: \"Pausa activa y apoyo cercano\",\n        resumen: \"Varias señales apuntan a sobrecarga. Conviene actuar hoy con apoyo práctico y seguimiento humano.\",\n        acciones: [\n          \"Ofrece una pausa activa y ajusta entregables no críticos.\",\n          \"Abre un espacio de escucha sin presionar a compartir detalles.\",\n          \"Acuerda un check-in al final del día y documenta solo lo necesario con consentimiento.\",\n          \"Orienta hacia el canal de bienestar o apoyo profesional voluntario si la persona lo desea.\"\n        ]\n      },\n      alerta: {\n        titulo: \"Atención preventiva hoy\",\n        resumen: \"El conjunto de señales sugiere atención preventiva. No es un diagnóstico ni una sentencia; es una invitación a cuidar y conversar.\",\n        acciones: [\n          \"Prioriza el bienestar: pausa, hidratación y reducción inmediata de carga no crítica.\",\n          \"Acompaña en una conversación 1:1 y valida cómo se siente, sin interrogatorio.\",\n          \"Activa el protocolo humano de apoyo de tu institución y registra el seguimiento con consentimiento.\",\n          \"Si la persona expresa riesgo inmediato, no la dejes sola y contacta al protocolo de emergencia correspondiente.\"\n        ]\n      }\n    };\n\n    const seleccion = base[nivel] || base.moderado;\n    const combinadas = acciones.concat(seleccion.acciones);\n    const unicas = combinadas.filter((accion, indice) => combinadas.indexOf(accion) === indice).slice(0, 5);\n\n    return {\n      titulo: seleccion.titulo,\n      resumen: seleccion.resumen,\n      acciones: unicas,\n      evitar: [\n        \"Usar el porcentaje como sanción, ranking o criterio de contratación.\",\n        \"Etiquetar a la persona con un diagnóstico o un rasgo de personalidad.\",\n        \"Inferir género, edad, discapacidad, origen, orientación o estado de salud.\",\n        \"Sustituir una conversación humana por el resultado del sistema.\"\n      ],\n      senalRiesgoInmediato: SENAL_RIESGO_INMEDIATO\n    };\n  };\n\n  const evaluar = (entradaOriginal) => {\n    const entrada = entradaOriginal || {};\n    const autoOriginal = entrada.autoreporte || {};\n    const cargaOriginal = entrada.carga || {};\n    const interaccionOriginal = entrada.interaccion || {};\n    const contextoOriginal = entrada.contexto || {};\n    const participante = entrada.participante || {};\n    const faltantes = faltantesDeEntrada(entrada);\n\n    if (entrada.consentimiento !== true) {\n      return {\n        version: VERSION,\n        requestId: entrada.requestId || crearRequestId(participante.nombre),\n        generadoEn: new Date().toISOString(),\n        bloqueado: true,\n        motivo: \"Se requiere consentimiento explícito para evaluar señales. No se procesó ningún dato.\",\n        aviso: AVISO\n      };\n    }\n\n    const auto = {\n      animo: clamp(numero(autoOriginal.animo, 3), 1, 5),\n      energia: clamp(numero(autoOriginal.energia, 3), 1, 5),\n      estres: clamp(numero(autoOriginal.estres, 5), 0, 10),\n      suenoHoras: clamp(numero(autoOriginal.suenoHoras, 7), 0, 14)\n    };\n    const carga = {\n      nivel: clamp(numero(cargaOriginal.nivel, 3), 1, 5),\n      horasExtra: clamp(numero(cargaOriginal.horasExtra, 0), 0, 12),\n      tareasAbiertas: clamp(numero(cargaOriginal.tareasAbiertas, 0), 0, 50)\n    };\n    const interaccion = {\n      mensaje: String(interaccionOriginal.mensaje || \"\").slice(0, 1000),\n      sentimiento: clamp(numero(interaccionOriginal.sentimiento, 0), -1, 1),\n      latenciaSegundos: clamp(numero(interaccionOriginal.latenciaSegundos, 60), 0, 3600)\n    };\n    const ghost = contextoOriginal.ghost || {};\n    const kalif = contextoOriginal.kalif || {};\n    const ghostActivo = ghost.activo === true;\n    const kalifActivo = kalif.activo === true;\n    const contexto = {\n      ghost: {\n        activo: ghostActivo,\n        cargaReuniones: clamp(numero(ghost.cargaReuniones, 50), 0, 100),\n        interrupciones: clamp(numero(ghost.interrupciones, 50), 0, 100),\n        focoProfundoMin: clamp(numero(ghost.focoProfundoMin, 60), 0, 480)\n      },\n      kalif: {\n        activo: kalifActivo,\n        tendenciaChequeos: clamp(numero(kalif.tendenciaChequeos, 0), -1, 1),\n        senalesDeRetiro: kalif.senalesDeRetiro === true\n      },\n      calidadDatos: clamp(numero(contextoOriginal.calidadDatos, 75), 0, 100)\n    };\n\n    const riesgoAnimo = ((5 - auto.animo) / 4) * 100;\n    const riesgoEnergia = ((5 - auto.energia) / 4) * 100;\n    const riesgoEstres = auto.estres * 10;\n    const puntajeAutoreporte = (riesgoAnimo * 0.40) + (riesgoEnergia * 0.35) + (riesgoEstres * 0.25);\n\n    const riesgoCarga = ((carga.nivel - 1) / 4) * 100;\n    const riesgoSueno = clamp(((7.5 - auto.suenoHoras) / 4.5) * 100, 0, 100);\n    const riesgoExtra = clamp((carga.horasExtra / 6) * 100, 0, 100);\n    const puntajeDescanso = (riesgoCarga * 0.35) + (riesgoSueno * 0.45) + (riesgoExtra * 0.20);\n\n    let puntajeInteraccion = clamp(35 + (-interaccion.sentimiento * 30), 0, 100);\n    if (contexto.kalif.senalesDeRetiro) puntajeInteraccion = clamp(puntajeInteraccion + 8, 0, 100);\n\n    const partesContexto = [];\n    if (ghostActivo) {\n      const riesgoGhost = (contexto.ghost.cargaReuniones * 0.55) + (contexto.ghost.interrupciones * 0.45);\n      partesContexto.push({ peso: 0.55, puntaje: riesgoGhost });\n    }\n    if (kalifActivo) {\n      const riesgoTendencia = ((1 - contexto.kalif.tendenciaChequeos) / 2) * 100;\n      partesContexto.push({ peso: 0.45, puntaje: riesgoTendencia });\n    }\n    const pesoContexto = partesContexto.reduce((total, parte) => total + parte.peso, 0);\n    const puntajeContexto = pesoContexto > 0\n      ? partesContexto.reduce((total, parte) => total + (parte.puntaje * parte.peso), 0) / pesoContexto\n      : 0;\n\n    const dimensiones = [\n      {\n        id: \"autoreporte\",\n        nombre: \"Estado autoreportado\",\n        puntaje: redondear(puntajeAutoreporte),\n        peso: PESOS.autoreporte,\n        activo: true,\n        evidencia: evidenciaAutoreporte(auto),\n        detalle: \"Combina ánimo, energía y estrés declarados por la persona.\"\n      },\n      {\n        id: \"descanso\",\n        nombre: \"Descanso y carga\",\n        puntaje: redondear(puntajeDescanso),\n        peso: PESOS.descanso,\n        activo: true,\n        evidencia: evidenciaDescanso(carga, auto),\n        detalle: \"Combina horas de sueño, nivel de carga y horas extra.\"\n      },\n      {\n        id: \"interaccion\",\n        nombre: \"Tono de interacción\",\n        puntaje: redondear(puntajeInteraccion),\n        peso: PESOS.interaccion,\n        activo: kalifActivo,\n        evidencia: evidenciaInteraccion(interaccion),\n        detalle: \"Kalif estima el tono; la brevedad solo aumenta la incertidumbre, nunca el riesgo.\"\n      },\n      {\n        id: \"contexto\",\n        nombre: \"Contexto operativo\",\n        puntaje: redondear(puntajeContexto),\n        peso: PESOS.contexto,\n        activo: ghostActivo || kalifActivo,\n        evidencia: evidenciaContexto(contexto, ghostActivo, kalifActivo),\n        detalle: \"Ghost aporta agenda e interrupciones; Kalif aporta tendencia de chequeos.\"\n      }\n    ];\n\n    const activas = dimensiones.filter((dimension) => dimension.activo);\n    const sumaPesos = activas.reduce((total, dimension) => total + dimension.peso, 0);\n    const promedioPonderado = activas.reduce((total, dimension) => {\n      return total + (dimension.puntaje * (dimension.peso / sumaPesos));\n    }, 0);\n\n    const central = Math.round(clamp(3 + (0.98 * promedioPonderado), 4, 95));\n    const banda = bandaDe(central);\n\n    const factores = dimensiones.map((dimension) => {\n      const direccion = direccionDe(dimension.puntaje);\n      return {\n        id: dimension.id,\n        nombre: dimension.nombre,\n        puntaje: dimension.puntaje,\n        direccion,\n        etiquetaDireccion: etiquetaDireccion(direccion),\n        peso: Math.round(dimension.peso * 100),\n        pesoEfectivo: dimension.activo ? Math.round((dimension.peso / sumaPesos) * 100) : 0,\n        activo: dimension.activo,\n        evidencia: dimension.evidencia,\n        detalle: dimension.detalle\n      };\n    });\n\n    const puntajesActivos = factores.filter((factor) => factor.activo);\n    const principales = puntajesActivos.slice().sort((a, b) => b.puntaje - a.puntaje);\n    const principal = principales[0];\n    const protector = principales[principales.length - 1];\n    const factorAutoreporte = factores.find((factor) => factor.id === \"autoreporte\");\n    const factorContexto = factores.find((factor) => factor.id === \"contexto\");\n    const brecha = (factorContexto && factorContexto.activo)\n      ? Math.abs(factorAutoreporte.puntaje - factorContexto.puntaje)\n      : 0;\n    const textoBreve = interaccion.mensaje.trim().length < 40;\n    const factoresClave = [];\n\n    if (principal.puntaje >= 55) {\n      factoresClave.push(principal.nombre + \": \" + principal.evidencia + \". Puntaje de carga \" + principal.puntaje + \"/100.\");\n    } else {\n      factoresClave.push(\"Ninguna dimensión supera el umbral de carga. La más alta es \" + principal.nombre + \" con \" + principal.puntaje + \"/100.\");\n    }\n    if (protector.puntaje <= 35 && protector.id !== principal.id) {\n      factoresClave.push(protector.nombre + \" aporta señales protectoras (\" + protector.puntaje + \"/100): \" + protector.evidencia + \".\");\n    }\n    if (brecha >= 20) {\n      factoresClave.push(\"Señales mixtas: el autoreporte y el contexto operativo no coinciden. Interpreta el resultado con cautela y valida con la persona.\");\n    }\n    if (textoBreve) {\n      factoresClave.push(\"La respuesta abierta es breve. Se añadió incertidumbre, no riesgo: la brevedad no se penaliza por sí sola.\");\n    }\n    if (!ghostActivo || !kalifActivo) {\n      factoresClave.push(\"Hay fuentes de contexto desactivadas. El resultado se calculó solo con las dimensiones disponibles.\");\n    }\n\n    let ancho = 7;\n    if (contexto.calidadDatos < 80) ancho += 2;\n    if (contexto.calidadDatos < 60) ancho += 2;\n    if (textoBreve) ancho += 2;\n    if (brecha >= 25) ancho += 4;\n    else if (brecha >= 15) ancho += 2;\n    if (!ghostActivo) ancho += 2;\n    if (!kalifActivo) ancho += 2;\n    ancho += Math.min(3, faltantes.length);\n    ancho = clamp(Math.round(ancho), 6, 17);\n\n    const rango = [Math.max(2, central - ancho), Math.min(98, central + ancho)];\n    const claridad = ancho <= 8 ? \"alta\" : ancho <= 12 ? \"media\" : \"baja\";\n\n    const controles = [\n      {\n        id: \"atributos-protegidos\",\n        nombre: \"Atributos protegidos\",\n        estado: \"ok\",\n        detalle: \"No se usan género, edad, etnia, discapacidad, orientación ni apariencia física.\"\n      },\n      {\n        id: \"consentimiento\",\n        nombre: \"Consentimiento explícito\",\n        estado: entrada.consentimiento === true ? \"ok\" : \"alerta\",\n        detalle: entrada.consentimiento === true\n          ? \"La persona autorizó el chequeo y el uso de señales para esta demo.\"\n          : \"No hay consentimiento; el sistema debe bloquear la evaluación.\"\n      },\n      {\n        id: \"brevedad\",\n        nombre: \"Brevedad de respuesta\",\n        estado: textoBreve ? \"atencion\" : \"ok\",\n        detalle: textoBreve\n          ? \"La respuesta es corta. Se suma incertidumbre, no probabilidad; no se penaliza la brevedad.\"\n          : \"La longitud permite un análisis orientativo; no se interpreta el texto de forma literal.\"\n      },\n      {\n        id: \"senales-mixtas\",\n        nombre: \"Coherencia de señales\",\n        estado: brecha >= 20 ? \"atencion\" : \"ok\",\n        detalle: brecha >= 20\n          ? \"Las dimensiones difieren entre sí. Requiere lectura humana antes de actuar.\"\n          : \"Las dimensiones disponibles son razonablemente coherentes entre sí.\"\n      },\n      {\n        id: \"datos-completos\",\n        nombre: \"Datos suficientes\",\n        estado: faltantes.length ? \"atencion\" : \"ok\",\n        detalle: faltantes.length\n          ? \"Faltan datos: \" + faltantes.join(\", \") + \". Se aplicaron valores por defecto y se amplió la incertidumbre.\"\n          : \"No faltan campos obligatorios para esta estimación.\"\n      },\n      {\n        id: \"uso-previsto\",\n        nombre: \"Uso previsto\",\n        estado: \"ok\",\n        detalle: \"La salida es orientativa. Está prohibido usarla para sanciones, ranking o decisiones automáticas.\"\n      }\n    ];\n\n    if (contexto.calidadDatos < 55) {\n      controles.push({\n        id: \"calidad-senal\",\n        nombre: \"Calidad de la señal\",\n        estado: \"atencion\",\n        detalle: \"La calidad declarada de las fuentes es baja; el rango se amplía y la lectura debe ser más cauta.\"\n      });\n    }\n\n    const atenciones = controles.filter((control) => control.estado !== \"ok\").length;\n    const nivelSesgo = atenciones === 0 ? \"bajo\" : atenciones === 1 ? \"medio\" : \"alto\";\n\n    const dimensionesConPeso = factores.map((factor) => ({\n      ...factor,\n      pesoEfectivo: factor.pesoEfectivo\n    }));\n\n    const fuentes = [\"Autoreporte\"];\n    if (ghostActivo) fuentes.push(\"Ghost\");\n    if (kalifActivo) fuentes.push(\"Kalif\");\n\n    return {\n      version: VERSION,\n      requestId: entrada.requestId || crearRequestId(participante.nombre),\n      generadoEn: new Date().toISOString(),\n      bloqueado: false,\n      origen: entrada.origen || \"simulado\",\n      participante: {\n        alias: participante.alias || crearAlias(participante.nombre, participante.rol),\n        rol: participante.rol || \"Aprendiz\",\n        cohorte: participante.cohorte || \"Sala de entrenamiento\"\n      },\n      probabilidad: {\n        central,\n        rango,\n        nivel: banda.nivel,\n        etiqueta: banda.etiqueta,\n        descripcion: banda.descripcion,\n        semantica: \"Probabilidad orientativa de que la persona necesite una pausa o apoyo para rendir hoy. No es un diagnóstico ni una predicción individual exacta.\",\n        calibracion: \"Índice heurístico de demo; no calibrado clínicamente.\"\n      },\n      factores,\n      dimensiones: dimensionesConPeso,\n      factoresClave,\n      calidadSenal: {\n        claridad,\n        ancho,\n        cobertura: activas.length + \" de 4 dimensiones\",\n        fuentes,\n        datosFaltantes: faltantes,\n        nota: claridad === \"alta\"\n          ? \"Señal relativamente clara para una lectura orientativa.\"\n          : claridad === \"media\"\n            ? \"Señal con incertidumbre moderada; conviene validar con la persona.\"\n            : \"Señal con incertidumbre alta; no la uses como conclusión única.\"\n      },\n      auditoriaSesgos: {\n        nivel: nivelSesgo,\n        controles,\n        requiereRevisionHumana: banda.nivel === \"elevado\" || banda.nivel === \"alerta\" || nivelSesgo !== \"bajo\",\n        nota: \"La auditoría revisa atributos protegidos, brevedad, coherencia, datos faltantes y uso previsto. No certifica ausencia total de sesgo.\"\n      },\n      recomendacion: construirRecomendacion(banda.nivel, factores, contexto, { autoreporte: auto, carga, interaccion, contexto }),\n      aviso: AVISO,\n      trazabilidad: {\n        motor: \"Astra 6.2 · configuración demo\",\n        reglas: VERSION,\n        subagentes: [\"emocional\", \"sesgos\", \"contexto\"],\n        anonimizacion: \"Alias y requestId; no se devuelve el mensaje original ni el nombre completo.\",\n        modo: entrada.origen === \"n8n\" ? \"workflow local n8n\" : \"simulación determinista en navegador\"\n      }\n    };\n  };\n\n  return {\n    VERSION,\n    PESOS,\n    BANDAS,\n    AVISO,\n    SENAL_RIESGO_INMEDIATO,\n    evaluar,\n    bandaDe,\n    crearAlias,\n    crearRequestId,\n    clamp\n  };\n}\n\n// Orquestador de la DEMO local: usa el mismo motor que la UI.\nconst motor = crearMotorAstra();\nconst entrada = $('Normalizar y anonimizar').first().json.entrada;\nconst resultado = motor.evaluar(entrada);\nconst lecturas = $input.all().map((item) => item.json);\nresultado.trazabilidad = resultado.trazabilidad || {};\nresultado.trazabilidad.subagentes = lecturas.map((lectura) => lectura.agente).filter(Boolean);\nreturn [{ json: {\n  respuesta: resultado,\n  meta: {\n    modo: \"n8n-local\",\n    contrato: \"v1.0.0-demo\",\n    subagentes: lecturas,\n    nota: \"El orquestador determinista comparte fórmula y contrato con la UI. GPT-6.2 Astra se simula en esta ruta.\"\n  }\n} }];"
+      },
+      "id": "852fc963-0da7-41eb-a52f-c9630da741eb",
+      "name": "Orquestador Astra (motor local)",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        940,
+        0
+      ],
+      "disabled": false
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "// Valida el contrato antes de responder a la UI. Si falta un campo, no responde.\nconst item = $input.first().json;\nconst resultado = item.respuesta;\nconst requeridos = [\"probabilidad\", \"factores\", \"factoresClave\", \"calidadSenal\", \"auditoriaSesgos\", \"recomendacion\", \"aviso\", \"trazabilidad\"];\nconst faltan = requeridos.filter((campo) => resultado == null || resultado[campo] === undefined);\nif (faltan.length) {\n  throw new Error(\"Contrato inválido: faltan \" + faltan.join(\", \"));\n}\nif (!resultado.probabilidad || typeof resultado.probabilidad.central !== \"number\") {\n  throw new Error(\"Contrato inválido: probabilidad.central no es numérico.\");\n}\nif (!Array.isArray(resultado.factores) || resultado.factores.length !== 4) {\n  throw new Error(\"Contrato inválido: se esperaban 4 factores.\");\n}\nif (!Array.isArray(resultado.recomendacion.acciones) || resultado.recomendacion.acciones.length < 3) {\n  throw new Error(\"Contrato inválido: faltan acciones de apoyo.\");\n}\nreturn [{ json: item }];"
+      },
+      "id": "9630da74-1eb8-42fc-a630-da741eb852fc",
+      "name": "Validar contrato",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1200,
+        0
+      ],
+      "disabled": false
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ $json }}",
+        "options": {
+          "responseCode": 200,
+          "responseHeaders": {
+            "entries": [
+              {
+                "name": "Access-Control-Allow-Origin",
+                "value": "*"
+              },
+              {
+                "name": "Cache-Control",
+                "value": "no-store"
+              }
+            ]
+          }
+        }
+      },
+      "id": "a741eb85-2fc9-430d-a741-eb852fc9630d",
+      "name": "Responder a la UI",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        1450,
+        0
+      ],
+      "disabled": false
+    },
+    {
+      "parameters": {
+        "content": "### Guardrail\n\nLa rama **falsa** del IF responde `{ bloqueado: true }` sin pasar por subagentes ni por el motor. Así se demuestra que sin consentimiento no hay análisis.",
+        "width": 470,
+        "height": 170,
+        "color": 3
+      },
+      "id": "astra-nota-02",
+      "name": "Nota 02",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        390,
+        350
+      ],
+      "disabled": false
+    }
+  ],
+  "connections": {
+    "Webhook del chequeo": {
+      "main": [
+        [
+          {
+            "node": "Normalizar y anonimizar",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Normalizar y anonimizar": {
+      "main": [
+        [
+          {
+            "node": "¿Hay consentimiento?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "¿Hay consentimiento?": {
+      "main": [
+        [
+          {
+            "node": "Subagente emocional",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Subagente de sesgos",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Subagente de contexto",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Responder a la UI",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Subagente emocional": {
+      "main": [
+        [
+          {
+            "node": "Unir lecturas",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Subagente de sesgos": {
+      "main": [
+        [
+          {
+            "node": "Unir lecturas",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Subagente de contexto": {
+      "main": [
+        [
+          {
+            "node": "Unir lecturas",
+            "type": "main",
+            "index": 2
+          }
+        ]
+      ]
+    },
+    "Unir lecturas": {
+      "main": [
+        [
+          {
+            "node": "Orquestador Astra (motor local)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Orquestador Astra (motor local)": {
+      "main": [
+        [
+          {
+            "node": "Validar contrato",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validar contrato": {
+      "main": [
+        [
+          {
+            "node": "Responder a la UI",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "3f8a1c2e-0000-4000-8000-000000000001",
+  "meta": {
+    "templateCredsSetupCompleted": false
+  },
+  "tags": [],
+  "pinData": {}
+}

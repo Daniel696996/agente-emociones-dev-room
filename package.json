@@ -1,0 +1,16 @@
+{
+  "name": "astra-sala-entrenamiento-demo",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "DEMO ética de evaluación orientativa de disponibilidad para una sala de entrenamiento de desarrolladores.",
+  "scripts": {
+    "build": "node scripts/build-demo.mjs",
+    "build:n8n": "node scripts/build-n8n.mjs",
+    "entrega": "node scripts/generar-entrega-completa.mjs",
+    "verificar": "node scripts/verificar-demo.mjs",
+    "probar": "node scripts/probar-motor.mjs",
+    "probar:n8n": "node scripts/probar-n8n.mjs",
+    "servir": "python3 -m http.server 8080 -d ui"
+  }
+}

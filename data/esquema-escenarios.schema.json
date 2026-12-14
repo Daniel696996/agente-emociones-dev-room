@@ -1,0 +1,148 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://riwi.local/astra/esquema-escenarios.schema.json",
+  "title": "Escenarios de Astra",
+  "description": "Esquema de los seis escenarios ficticios de la DEMO. Los valores son datos de prueba, no personas reales.",
+  "type": "object",
+  "required": ["$schema", "version", "actualizado", "nota", "escenarios"],
+  "additionalProperties": true,
+  "properties": {
+    "$schema": { "type": "string" },
+    "version": { "type": "string" },
+    "actualizado": { "type": "string" },
+    "nota": { "type": "string" },
+    "escenarios": {
+      "type": "array",
+      "minItems": 6,
+      "maxItems": 6,
+      "items": { "$ref": "#/$defs/escenario" }
+    }
+  },
+  "$defs": {
+    "persona": {
+      "type": "object",
+      "required": ["nombre", "rol", "cohorte"],
+      "additionalProperties": false,
+      "properties": {
+        "nombre": { "type": "string", "minLength": 1 },
+        "rol": { "type": "string", "minLength": 1 },
+        "cohorte": { "type": "string", "minLength": 1 }
+      }
+    },
+    "autoreporte": {
+      "type": "object",
+      "required": ["animo", "energia", "estres", "suenoHoras"],
+      "additionalProperties": false,
+      "properties": {
+        "animo": { "type": "number", "minimum": 1, "maximum": 5 },
+        "energia": { "type": "number", "minimum": 1, "maximum": 5 },
+        "estres": { "type": "number", "minimum": 0, "maximum": 10 },
+        "suenoHoras": { "type": "number", "minimum": 0, "maximum": 14 }
+      }
+    },
+    "carga": {
+      "type": "object",
+      "required": ["nivel", "horasExtra", "tareasAbiertas"],
+      "additionalProperties": false,
+      "properties": {
+        "nivel": { "type": "number", "minimum": 1, "maximum": 5 },
+        "horasExtra": { "type": "number", "minimum": 0, "maximum": 12 },
+        "tareasAbiertas": { "type": "number", "minimum": 0, "maximum": 50 }
+      }
+    },
+    "interaccion": {
+      "type": "object",
+      "required": ["mensaje", "sentimiento", "latenciaSegundos", "canal"],
+      "additionalProperties": false,
+      "properties": {
+        "mensaje": { "type": "string", "maxLength": 1000 },
+        "sentimiento": { "type": "number", "minimum": -1, "maximum": 1 },
+        "latenciaSegundos": { "type": "number", "minimum": 0, "maximum": 3600 },
+        "canal": { "type": "string" }
+      }
+    },
+    "ghost": {
+      "type": "object",
+      "required": ["activo", "cargaReuniones", "interrupciones", "focoProfundoMin"],
+      "additionalProperties": false,
+      "properties": {
+        "activo": { "type": "boolean" },
+        "cargaReuniones": { "type": "number", "minimum": 0, "maximum": 100 },
+        "interrupciones": { "type": "number", "minimum": 0, "maximum": 100 },
+        "focoProfundoMin": { "type": "number", "minimum": 0, "maximum": 480 }
+      }
+    },
+    "kalif": {
+      "type": "object",
+      "required": ["activo", "tendenciaChequeos", "senalesDeRetiro"],
+      "additionalProperties": false,
+      "properties": {
+        "activo": { "type": "boolean" },
+        "tendenciaChequeos": { "type": "number", "minimum": -1, "maximum": 1 },
+        "senalesDeRetiro": { "type": "boolean" }
+      }
+    },
+    "contexto": {
+      "type": "object",
+      "required": ["ghost", "kalif", "calidadDatos"],
+      "additionalProperties": false,
+      "properties": {
+        "ghost": { "$ref": "#/$defs/ghost" },
+        "kalif": { "$ref": "#/$defs/kalif" },
+        "calidadDatos": { "type": "number", "minimum": 0, "maximum": 100 }
+      }
+    },
+    "entrada": {
+      "type": "object",
+      "required": ["origen", "participante", "autoreporte", "carga", "interaccion", "contexto", "consentimiento"],
+      "additionalProperties": false,
+      "properties": {
+        "origen": { "type": "string" },
+        "participante": { "$ref": "#/$defs/persona" },
+        "autoreporte": { "$ref": "#/$defs/autoreporte" },
+        "carga": { "$ref": "#/$defs/carga" },
+        "interaccion": { "$ref": "#/$defs/interaccion" },
+        "contexto": { "$ref": "#/$defs/contexto" },
+        "consentimiento": { "type": "boolean", "const": true }
+      }
+    },
+    "esperado": {
+      "type": "object",
+      "required": ["nivel", "rangoCentral", "claridad", "auditoria", "lectura"],
+      "additionalProperties": false,
+      "properties": {
+        "nivel": { "enum": ["bajo", "moderado", "elevado", "alerta"] },
+        "rangoCentral": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 2,
+          "items": { "type": "number", "minimum": 0, "maximum": 100 }
+        },
+        "claridad": { "enum": ["alta", "media", "baja"] },
+        "auditoria": { "enum": ["bajo", "medio", "alto"] },
+        "lectura": { "type": "string" }
+      }
+    },
+    "escenario": {
+      "type": "object",
+      "required": ["id", "orden", "nombre", "etiqueta", "persona", "resumen", "objetivo", "puntosDemo", "entrada", "esperado"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "type": "string", "pattern": "^[a-z0-9-]+$" },
+        "orden": { "type": "integer", "minimum": 1 },
+        "nombre": { "type": "string", "minLength": 3 },
+        "etiqueta": { "type": "string" },
+        "persona": { "$ref": "#/$defs/persona" },
+        "resumen": { "type": "string", "minLength": 20 },
+        "objetivo": { "type": "string", "minLength": 20 },
+        "puntosDemo": {
+          "type": "array",
+          "minItems": 2,
+          "items": { "type": "string" }
+        },
+        "entrada": { "$ref": "#/$defs/entrada" },
+        "esperado": { "$ref": "#/$defs/esperado" }
+      }
+    }
+  }
+}

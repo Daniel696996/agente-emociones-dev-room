@@ -1,0 +1,949 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Astra · Sala de entrenamiento. DEMO ética de evaluación orientativa de disponibilidad para equipos de desarrollo.">
+  <meta name="theme-color" content="#080d16">
+  <title>Astra · Sala de entrenamiento</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3CradialGradient id='g' cx='35%25' cy='30%25'%3E%3Cstop offset='0' stop-color='%23d9fff1'/%3E%3Cstop offset='.45' stop-color='%2386e7c4'/%3E%3Cstop offset='1' stop-color='%235b6cff'/%3E%3C/radialGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='18' fill='%230b1322'/%3E%3Ccircle cx='32' cy='32' r='17' fill='url(%23g)'/%3E%3Ccircle cx='32' cy='32' r='23' fill='none' stroke='%2386e7c4' stroke-opacity='.35'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="styles/base.css">
+  <link rel="stylesheet" href="styles/layout.css">
+  <link rel="stylesheet" href="styles/forms.css">
+  <link rel="stylesheet" href="styles/result.css">
+  <link rel="stylesheet" href="styles/views.css">
+  <link rel="stylesheet" href="styles/overlays.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Saltar al contenido</a>
+
+  <svg class="svg-sprite" aria-hidden="true" focusable="false">
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.2 4.2L19 6.8"/></symbol>
+    <symbol id="i-check-circle" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m8.2 12.2 2.6 2.6 5.2-5.5"/></symbol>
+    <symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 3.6 21 20H3L12 3.6Z"/><path d="M12 9v5"/><path d="M12 17.2h.01"/></symbol>
+    <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 10.5V17"/><path d="M12 7.2h.01"/></symbol>
+    <symbol id="i-form" viewBox="0 0 24 24"><rect x="4" y="3.5" width="16" height="17" rx="2.5"/><path d="M8 8h8M8 12h8M8 16h5"/></symbol>
+    <symbol id="i-pulse" viewBox="0 0 24 24"><path d="M3 12h4l2.2-5 4.2 10 2.4-5H21"/></symbol>
+    <symbol id="i-layers" viewBox="0 0 24 24"><path d="m12 3 9 4.8-9 4.8-9-4.8L12 3Z"/><path d="m3 12.2 9 4.8 9-4.8"/><path d="m3 16.7 9 4.8 9-4.8"/></symbol>
+    <symbol id="i-plug" viewBox="0 0 24 24"><path d="M9 3v5M15 3v5"/><path d="M6 8h12v2.2A6 6 0 0 1 12 16h0a6 6 0 0 1-6-5.8V8Z"/><path d="M12 16v5"/></symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3 20 6v5.4c0 4.7-3.2 7.8-8 9.6-4.8-1.8-8-4.9-8-9.6V6l8-3Z"/><path d="m8.5 12.2 2.3 2.4 4.8-5"/></symbol>
+    <symbol id="i-scale" viewBox="0 0 24 24"><path d="M12 3v18M7 21h10"/><path d="M5 7h14M5 7l-3 6h6L5 7Zm14 0-3 6h6l-3-6Z"/></symbol>
+    <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+    <symbol id="i-arrow-right" viewBox="0 0 24 24"><path d="M4 12h15"/><path d="m13 6 6 6-6 6"/></symbol>
+    <symbol id="i-arrow-up-right" viewBox="0 0 24 24"><path d="M7 17 17 7M8 7h9v9"/></symbol>
+    <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 20h16"/></symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="11" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h2"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/><path d="M12 14v2"/></symbol>
+    <symbol id="i-sparkles" viewBox="0 0 24 24"><path d="M12 3.5 13.6 9l5.4 1.6L13.6 12 12 17.5 10.4 12 5 10.6 10.4 9 12 3.5Z"/><path d="M19 15.5 19.7 18l2.3.7-2.3.7-.7 2.4-.7-2.4-2.3-.7 2.3-.7.7-2.5Z"/></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.3A8.5 8.5 0 0 1 9.7 4a8.5 8.5 0 1 0 10.3 10.3Z"/></symbol>
+    <symbol id="i-battery" viewBox="0 0 24 24"><rect x="3" y="8" width="16" height="8" rx="2"/><path d="M21 11v2"/><path d="M6 11v2M9.5 11v2M13 11v2"/></symbol>
+    <symbol id="i-gauge" viewBox="0 0 24 24"><path d="M4.5 18a9 9 0 1 1 15 0"/><path d="m12 13 4-3.5"/><circle cx="12" cy="14" r="1.8"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5.2l3.2 2"/></symbol>
+    <symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="8.5" r="3.2"/><path d="M3.5 20v-1.6A5.5 5.5 0 0 1 9 13h0a5.5 5.5 0 0 1 5.5 5.4V20"/><path d="M16 5.4a3.2 3.2 0 0 1 0 6.2M17.5 13.4a5.5 5.5 0 0 1 3 4.9V20"/></symbol>
+    <symbol id="i-ghost" viewBox="0 0 24 24"><path d="M5 20V11a7 7 0 0 1 14 0v9l-2.4-1.6L14.2 20l-2.2-1.6L9.8 20l-2.4-1.6L5 20Z"/><path d="M9.5 10.5h.01M14.5 10.5h.01"/></symbol>
+    <symbol id="i-kalif" viewBox="0 0 24 24"><path d="m4 18 1.4-9 4.6 4L12 5l2 8 4.6-4L20 18H4Z"/><path d="M7.5 21h9"/></symbol>
+    <symbol id="i-network" viewBox="0 0 24 24"><circle cx="12" cy="5" r="2.4"/><circle cx="5" cy="18" r="2.4"/><circle cx="19" cy="18" r="2.4"/><path d="m10.7 7 -4 8.7M13.3 7l4 8.7M7.4 18h9.2"/></symbol>
+    <symbol id="i-webhook" viewBox="0 0 24 24"><path d="M9 8.5a4 4 0 1 1 6 3.5l-3 5.2"/><path d="M15.5 12a4 4 0 1 1-6.2 3.1H4"/><path d="M8.5 15.1A4 4 0 1 1 14 18h6"/></symbol>
+    <symbol id="i-code" viewBox="0 0 24 24"><path d="m8.5 7-5 5 5 5M15.5 7l5 5-5 5"/><path d="m13 5-2 14"/></symbol>
+    <symbol id="i-bot" viewBox="0 0 24 24"><rect x="5" y="7" width="14" height="12" rx="3"/><path d="M12 3v4M8.5 12h.01M15.5 12h.01M9 16h6"/><path d="M2.5 12v3M21.5 12v3"/></symbol>
+    <symbol id="i-file-json" viewBox="0 0 24 24"><path d="M6 3h8l4 4v14H6V3Z"/><path d="M14 3v4h4"/><path d="M9.5 12.5c-1 0-1 .8-1 1.5s.2 1.5-1 1.5c1.2 0 1 .8 1 1.5s0 1.5 1 1.5M14.5 12.5c1 0 1 .8 1 1.5s-.2 1.5 1 1.5c-1.2 0-1 .8-1 1.5s0 1.5-1 1.5"/></symbol>
+    <symbol id="i-send" viewBox="0 0 24 24"><path d="m21 3-7.4 18-3.2-7.4L3 10.4 21 3Z"/><path d="M10.4 13.6 21 3"/></symbol>
+    <symbol id="i-brain" viewBox="0 0 24 24"><path d="M9.5 4.5A3.5 3.5 0 0 0 6 8v.4A3.6 3.6 0 0 0 4 14.5a3.5 3.5 0 0 0 3.5 3.5H9v-13a3 3 0 0 0-.5.5Z"/><path d="M14.5 4.5A3.5 3.5 0 0 1 18 8v.4a3.6 3.6 0 0 1 2 6.1 3.5 3.5 0 0 1-3.5 3.5H15v-13a3 3 0 0 1 .5.5Z"/><path d="M9 8.5c1.5 0 3 .8 3 2.5s-1.5 2.5-3 2.5M15 14.5c-1.5 0-3-.8-3-2.5s1.5-2.5 3-2.5"/></symbol>
+    <symbol id="i-heart" viewBox="0 0 24 24"><path d="M20.4 5.6a5 5 0 0 0-7.1 0L12 6.9l-1.3-1.3a5 5 0 0 0-7.1 7.1L12 21l8.4-8.3a5 5 0 0 0 0-7.1Z"/></symbol>
+    <symbol id="i-eye-off" viewBox="0 0 24 24"><path d="M3 3l18 18M10.6 6.2A9.9 9.9 0 0 1 12 6c5.5 0 9 6 9 6a15 15 0 0 1-2.2 2.7M6.6 7.4A15.7 15.7 0 0 0 3 12s3.5 6 9 6a9.6 9.6 0 0 0 3.7-.7"/><path d="M9.9 10a3 3 0 0 0 4.2 4.2"/></symbol>
+    <symbol id="i-database" viewBox="0 0 24 24"><ellipse cx="12" cy="5.5" rx="7.5" ry="2.8"/><path d="M4.5 5.5v6c0 1.6 3.4 2.8 7.5 2.8s7.5-1.2 7.5-2.8v-6"/><path d="M4.5 11.5v6c0 1.6 3.4 2.8 7.5 2.8s7.5-1.2 7.5-2.8v-6"/></symbol>
+    <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 7v5h-5"/><path d="M19 12a7 7 0 1 0-2 5"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m8 10 4 4 4-4"/></symbol>
+    <symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.4"/></symbol>
+    <symbol id="i-flask" viewBox="0 0 24 24"><path d="M9 3h6M10 3v6L5 19a1.8 1.8 0 0 0 1.6 2h10.8A1.8 1.8 0 0 0 19 19l-5-10V3"/><path d="M7.5 14h9"/></symbol>
+  </svg>
+
+  <div class="app-shell">
+    <div class="sidebar-backdrop" id="sidebar-backdrop" hidden></div>
+    <aside class="sidebar" id="sidebar" aria-label="Navegación principal">
+      <div class="sidebar-top">
+        <a href="#chequeo" class="brand" data-route-link="chequeo" aria-label="Astra, ir al chequeo">
+          <span class="brand-mark" aria-hidden="true"><span class="brand-ring"></span><span class="brand-core"></span></span>
+          <span class="brand-copy"><strong>Astra</strong><span>Sala de entrenamiento</span></span>
+        </a>
+        <button class="icon-btn sidebar-close" id="sidebar-close" type="button" aria-label="Cerrar menú">
+          <svg class="icon" aria-hidden="true"><use href="#i-close"/></svg>
+        </button>
+      </div>
+
+      <nav class="nav" aria-label="Secciones">
+        <p class="nav-label">Operación</p>
+        <a class="nav-link" href="#chequeo" data-route-link="chequeo">
+          <svg class="icon" aria-hidden="true"><use href="#i-form"/></svg>
+          <span>Chequeo</span><span class="nav-index">01</span>
+        </a>
+        <a class="nav-link" href="#resultado" data-route-link="resultado" data-requires-result="true">
+          <svg class="icon" aria-hidden="true"><use href="#i-pulse"/></svg>
+          <span>Resultado</span><span class="nav-badge" id="nav-result-badge">—</span>
+        </a>
+        <a class="nav-link" href="#escenarios" data-route-link="escenarios">
+          <svg class="icon" aria-hidden="true"><use href="#i-layers"/></svg>
+          <span>Escenarios</span><span class="nav-index">06</span>
+        </a>
+
+        <p class="nav-label">Sistema</p>
+        <a class="nav-link" href="#integraciones" data-route-link="integraciones">
+          <svg class="icon" aria-hidden="true"><use href="#i-plug"/></svg>
+          <span>Integraciones</span><span class="nav-live" title="Ghost y Kalif en sandbox"></span>
+        </a>
+        <a class="nav-link" href="#metodo" data-route-link="metodo">
+          <svg class="icon" aria-hidden="true"><use href="#i-shield"/></svg>
+          <span>Método y ética</span>
+        </a>
+      </nav>
+
+      <div class="sidebar-bottom">
+        <div class="side-card">
+          <div class="side-card-title">
+            <svg class="icon" aria-hidden="true"><use href="#i-lock"/></svg>
+            <span>Entorno de demo</span>
+            <span class="status-dot"></span>
+          </div>
+          <p>Datos ficticios, consentimiento simulado y cero persistencia. Todo se ejecuta en tu navegador.</p>
+          <div class="week-dots" aria-label="Semana de construcción completada">
+            <span class="done"></span><span class="done"></span><span class="done"></span><span class="done"></span><span class="done"></span><span class="done"></span><span class="current"></span>
+          </div>
+          <div class="side-meta"><span>Semana 1</span><span>Demo lista</span></div>
+        </div>
+        <div class="team-mini">
+          <div class="avatar-stack" aria-hidden="true"><span>DP</span><span>CS</span><span>SM</span></div>
+          <div><strong>Daniel · Christian · Santiago</strong><span>Equipo Riwi · 3 aprendices</span></div>
+        </div>
+        <p class="version-line">Astra v1.0.0-demo <span>·</span> Motor heurístico local</p>
+      </div>
+    </aside>
+
+    <div class="main-column">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="icon-btn menu-btn" id="menu-toggle" type="button" aria-label="Abrir menú" aria-expanded="false" aria-controls="sidebar">
+            <svg class="icon" aria-hidden="true"><use href="#i-menu"/></svg>
+          </button>
+          <div class="page-id">
+            <span class="page-kicker">DEMO · Sala de entrenamiento</span>
+            <span class="page-title" id="topbar-page">Chequeo</span>
+          </div>
+        </div>
+        <div class="topbar-right">
+          <div class="engine-pill" title="Astra 6.2 se simula localmente con reglas deterministas; el blueprint de n8n permite conectar el modelo real.">
+            <span class="live-dot" aria-hidden="true"></span>
+            <span>Astra 6.2</span>
+            <span class="engine-sub">simulado</span>
+          </div>
+          <button class="btn btn-quiet btn-sm" type="button" data-action="open-contract">
+            <svg class="icon" aria-hidden="true"><use href="#i-file-json"/></svg>
+            <span class="btn-label">Contrato</span>
+          </button>
+          <button class="btn btn-primary btn-sm" type="button" data-go="chequeo">
+            <svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg>
+            <span class="btn-label">Nuevo chequeo</span>
+          </button>
+        </div>
+      </header>
+
+      <main id="main" class="main" tabindex="-1">
+        <noscript>
+          <div class="notice notice-warning">Esta maqueta necesita JavaScript habilitado. Abre <code>ui/index.html</code> en un navegador moderno.</div>
+        </noscript>
+
+        <!-- ==================== CHEQUEO ==================== -->
+        <section class="view" data-view="chequeo" id="view-chequeo">
+          <div class="hero">
+            <div class="hero-copy">
+              <div class="eyebrow"><span class="eyebrow-dot"></span> Chequeo asistido · 30 segundos</div>
+              <h1>¿Cómo llega hoy <em>tu equipo</em>?</h1>
+              <p class="hero-lede">Combina lo que la persona declara con señales de contexto autorizadas. Astra devuelve una probabilidad orientativa, sus factores y una recomendación de apoyo. Nunca un diagnóstico.</p>
+              <div class="hero-meta">
+                <span><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg> 6 escenarios listos</span>
+                <span><svg class="icon" aria-hidden="true"><use href="#i-lock"/></svg> Datos anonimizados</span>
+                <span><svg class="icon" aria-hidden="true"><use href="#i-code"/></svg> Sin instalar nada</span>
+              </div>
+            </div>
+            <div class="hero-art" aria-hidden="true">
+              <div class="orbit">
+                <span class="orbit-ring ring-a"></span>
+                <span class="orbit-ring ring-b"></span>
+                <span class="orbit-ring ring-c"></span>
+                <span class="orbit-node node-ghost"><svg class="icon"><use href="#i-ghost"/></svg> Ghost</span>
+                <span class="orbit-node node-kalif"><svg class="icon"><use href="#i-kalif"/></svg> Kalif</span>
+                <span class="orbit-node node-n8n"><svg class="icon"><use href="#i-network"/></svg> n8n</span>
+                <span class="orbit-node node-astra"><svg class="icon"><use href="#i-sparkles"/></svg> GPT-6.2</span>
+                <div class="orbit-core">
+                  <span class="core-glow"></span>
+                  <span class="core-mark">A</span>
+                  <span class="core-status">motor local</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="check-grid">
+            <form class="card form-card" id="check-form" novalidate>
+              <div class="card-head">
+                <div>
+                  <span class="kicker">Paso 1 de 2 · Entrada</span>
+                  <h2>Chequeo del desarrollador</h2>
+                </div>
+                <button class="btn btn-quiet btn-sm" type="button" data-action="load-example">
+                  <svg class="icon" aria-hidden="true"><use href="#i-sparkles"/></svg>
+                  Cargar ejemplo
+                </button>
+              </div>
+
+              <div class="form-section">
+                <div class="field-grid three">
+                  <label class="field">
+                    <span class="field-label">Participante</span>
+                    <input id="f-nombre" name="nombre" type="text" value="Pepito" autocomplete="off" maxlength="60" placeholder="Nombre ficticio">
+                  </label>
+                  <label class="field">
+                    <span class="field-label">Rol</span>
+                    <input id="f-rol" name="rol" type="text" value="Aprendiz full-stack" autocomplete="off" maxlength="60">
+                  </label>
+                  <label class="field">
+                    <span class="field-label">Cohorte</span>
+                    <input id="f-cohorte" name="cohorte" type="text" value="Riwi · Cohorte 2026-A" autocomplete="off" maxlength="60">
+                  </label>
+                </div>
+              </div>
+
+              <div class="form-section">
+                <div class="section-head">
+                  <span class="field-label">Estado de ánimo</span>
+                  <span class="hint">Autoreporte · 1 a 5</span>
+                </div>
+                <div class="mood-picker" role="radiogroup" aria-label="Estado de ánimo">
+                  <label class="mood-option">
+                    <input class="sr-only" type="radio" name="animo" value="1">
+                    <span class="mood-face mood-1" aria-hidden="true"><svg viewBox="0 0 32 32"><circle cx="16" cy="16" r="13"/><path d="M11 19c2.8-2.5 7.2-2.5 10 0"/><path d="M11.5 12.5h.01M20.5 12.5h.01"/></svg></span>
+                    <span class="mood-label">Muy bajo</span>
+                  </label>
+                  <label class="mood-option">
+                    <input class="sr-only" type="radio" name="animo" value="2">
+                    <span class="mood-face mood-2" aria-hidden="true"><svg viewBox="0 0 32 32"><circle cx="16" cy="16" r="13"/><path d="M11 20.5c2.8-1.6 7.2-1.6 10 0"/><path d="M11.5 12.5h.01M20.5 12.5h.01"/></svg></span>
+                    <span class="mood-label">Bajo</span>
+                  </label>
+                  <label class="mood-option">
+                    <input class="sr-only" type="radio" name="animo" value="3">
+                    <span class="mood-face mood-3" aria-hidden="true"><svg viewBox="0 0 32 32"><circle cx="16" cy="16" r="13"/><path d="M11.5 19.5h9"/><path d="M11.5 12.5h.01M20.5 12.5h.01"/></svg></span>
+                    <span class="mood-label">Neutro</span>
+                  </label>
+                  <label class="mood-option">
+                    <input class="sr-only" type="radio" name="animo" value="4" checked>
+                    <span class="mood-face mood-4" aria-hidden="true"><svg viewBox="0 0 32 32"><circle cx="16" cy="16" r="13"/><path d="M11 18c2.8 2.5 7.2 2.5 10 0"/><path d="M11.5 12.5h.01M20.5 12.5h.01"/></svg></span>
+                    <span class="mood-label">Bien</span>
+                  </label>
+                  <label class="mood-option">
+                    <input class="sr-only" type="radio" name="animo" value="5">
+                    <span class="mood-face mood-5" aria-hidden="true"><svg viewBox="0 0 32 32"><circle cx="16" cy="16" r="13"/><path d="M10 17.5c2.5 3.5 9.5 3.5 12 0"/><path d="M11.5 12h.01M20.5 12h.01"/></svg></span>
+                    <span class="mood-label">Muy bien</span>
+                  </label>
+                </div>
+              </div>
+
+              <div class="form-section">
+                <div class="field-grid two">
+                  <div class="field">
+                    <div class="section-head">
+                      <span class="field-label">Energía</span>
+                      <span class="hint">1 = sin energía · 5 = con chispa</span>
+                    </div>
+                    <div class="segmented" role="radiogroup" aria-label="Nivel de energía">
+                      <label><input class="sr-only" type="radio" name="energia" value="1"><span>1</span></label>
+                      <label><input class="sr-only" type="radio" name="energia" value="2"><span>2</span></label>
+                      <label><input class="sr-only" type="radio" name="energia" value="3"><span>3</span></label>
+                      <label><input class="sr-only" type="radio" name="energia" value="4" checked><span>4</span></label>
+                      <label><input class="sr-only" type="radio" name="energia" value="5"><span>5</span></label>
+                    </div>
+                  </div>
+                  <div class="field">
+                    <div class="section-head">
+                      <span class="field-label" id="sleep-label">Sueño de anoche</span>
+                      <output class="value-pill" id="sleep-output" for="f-sueno">7.5 h</output>
+                    </div>
+                    <input class="range" id="f-sueno" name="sueno" type="range" min="0" max="12" step="0.5" value="7.5" aria-labelledby="sleep-label">
+                    <div class="range-scale"><span>0 h</span><span>6 h</span><span>12 h</span></div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="form-section">
+                <div class="field-grid three">
+                  <div class="field">
+                    <div class="section-head">
+                      <span class="field-label" id="stress-label">Estrés percibido</span>
+                      <output class="value-pill" id="stress-output" for="f-estres">2/10</output>
+                    </div>
+                    <input class="range" id="f-estres" name="estres" type="range" min="0" max="10" step="1" value="2" aria-labelledby="stress-label">
+                    <div class="range-scale"><span>0</span><span>5</span><span>10</span></div>
+                  </div>
+                  <div class="field">
+                    <div class="section-head">
+                      <span class="field-label">Carga de trabajo</span>
+                      <span class="hint">1 a 5</span>
+                    </div>
+                    <div class="segmented" role="radiogroup" aria-label="Nivel de carga de trabajo">
+                      <label><input class="sr-only" type="radio" name="carga" value="1"><span>1</span></label>
+                      <label><input class="sr-only" type="radio" name="carga" value="2" checked><span>2</span></label>
+                      <label><input class="sr-only" type="radio" name="carga" value="3"><span>3</span></label>
+                      <label><input class="sr-only" type="radio" name="carga" value="4"><span>4</span></label>
+                      <label><input class="sr-only" type="radio" name="carga" value="5"><span>5</span></label>
+                    </div>
+                  </div>
+                  <label class="field">
+                    <span class="field-label">Horas extra esta semana</span>
+                    <div class="input-suffix">
+                      <input id="f-extra" name="extra" type="number" min="0" max="12" step="1" value="0" inputmode="numeric">
+                      <span>h</span>
+                    </div>
+                  </label>
+                </div>
+              </div>
+
+              <div class="form-section">
+                <label class="field" for="f-mensaje">
+                  <div class="section-head">
+                    <span class="field-label">Respuesta abierta <span class="optional">opcional</span></span>
+                    <span class="hint">Kalif estima el tono · el texto no se publica</span>
+                  </div>
+                  <textarea id="f-mensaje" name="mensaje" rows="3" maxlength="500" placeholder="Ej. Hoy me siento bien, avancé y pedí ayuda cuando la necesité.">Hoy me siento bien. Avancé en la historia de usuario y pedí ayuda cuando la necesité.</textarea>
+                  <span class="field-foot"><span>Solo se usa para estimar el tono y la longitud.</span><span id="char-count">92 / 500</span></span>
+                </label>
+              </div>
+
+              <details class="context-box" id="context-box">
+                <summary>
+                  <span class="summary-left"><svg class="icon" aria-hidden="true"><use href="#i-plug"/></svg><span>Señales de contexto <span class="badge-soft">opt-in</span></span></span>
+                  <span class="summary-state" id="context-summary">Ghost + Kalif activos</span>
+                  <svg class="icon summary-chevron" aria-hidden="true"><use href="#i-chevron"/></svg>
+                </summary>
+                <div class="context-body">
+                  <div class="source-switches">
+                    <label class="source-switch">
+                      <input type="checkbox" id="f-ghost" checked>
+                      <span class="switch" aria-hidden="true"></span>
+                      <span class="source-switch-copy"><strong><svg class="icon" aria-hidden="true"><use href="#i-ghost"/></svg> Ghost</strong><small>Agenda, interrupciones y foco.</small></span>
+                    </label>
+                    <label class="source-switch">
+                      <input type="checkbox" id="f-kalif" checked>
+                      <span class="switch" aria-hidden="true"></span>
+                      <span class="source-switch-copy"><strong><svg class="icon" aria-hidden="true"><use href="#i-kalif"/></svg> Kalif</strong><small>Tono y tendencia de chequeos.</small></span>
+                    </label>
+                  </div>
+                  <div class="field-grid two context-fields">
+                    <div class="field">
+                      <div class="section-head"><span class="field-label" id="meet-label">Agenda · Ghost</span><output class="value-pill" id="meet-output" for="f-reuniones">35%</output></div>
+                      <input class="range" id="f-reuniones" type="range" min="0" max="100" step="5" value="35" aria-labelledby="meet-label">
+                      <div class="range-scale"><span>Libre</span><span>Saturada</span></div>
+                    </div>
+                    <div class="field">
+                      <div class="section-head"><span class="field-label" id="interrupt-label">Interrupciones · Ghost</span><output class="value-pill" id="interrupt-output" for="f-interrupciones">25%</output></div>
+                      <input class="range" id="f-interrupciones" type="range" min="0" max="100" step="5" value="25" aria-labelledby="interrupt-label">
+                      <div class="range-scale"><span>Pocas</span><span>Muchas</span></div>
+                    </div>
+                    <div class="field">
+                      <div class="section-head"><span class="field-label" id="focus-label">Foco profundo · Ghost</span><output class="value-pill" id="focus-output" for="f-foco">150 min</output></div>
+                      <input class="range" id="f-foco" type="range" min="0" max="480" step="10" value="150" aria-labelledby="focus-label">
+                      <div class="range-scale"><span>0 min</span><span>8 h</span></div>
+                    </div>
+                    <label class="field">
+                      <span class="field-label">Tono estimado · Kalif</span>
+                      <select id="f-tono">
+                        <option value="0.7" selected>Positivo</option>
+                        <option value="0.35">Sereno</option>
+                        <option value="0.15">Levemente positivo</option>
+                        <option value="0">Neutro / plano</option>
+                        <option value="-0.1">Levemente bajo</option>
+                        <option value="-0.2">Cansado</option>
+                        <option value="-0.3">Tenso</option>
+                        <option value="-0.65">Muy tenso</option>
+                      </select>
+                    </label>
+                    <div class="field">
+                      <div class="section-head"><span class="field-label" id="trend-label">Tendencia de chequeos · Kalif</span><output class="value-pill" id="trend-output" for="f-tendencia">+0.6</output></div>
+                      <input class="range" id="f-tendencia" type="range" min="-1" max="1" step="0.1" value="0.6" aria-labelledby="trend-label">
+                      <div class="range-scale"><span>Empeora</span><span>Mejora</span></div>
+                    </div>
+                    <div class="field">
+                      <span class="field-label">Retiro o aislamiento · Kalif</span>
+                      <label class="inline-check">
+                        <input type="checkbox" id="f-retiro">
+                        <span class="checkmark" aria-hidden="true"><svg class="icon"><use href="#i-check"/></svg></span>
+                        <span>Señal observada en los chequeos</span>
+                      </label>
+                    </div>
+                  </div>
+                  <p class="context-note"><svg class="icon" aria-hidden="true"><use href="#i-info"/></svg> Si desactivas una fuente, el motor la excluye y amplía la incertidumbre. No rellena con valores inventados.</p>
+                </div>
+              </details>
+
+              <label class="consent">
+                <input type="checkbox" id="f-consentimiento" checked>
+                <span class="checkmark" aria-hidden="true"><svg class="icon"><use href="#i-check"/></svg></span>
+                <span>Confirmo el consentimiento simulado para esta DEMO y entiendo que el resultado es <strong>orientativo, no clínico</strong>.</span>
+              </label>
+
+              <div class="form-actions">
+                <button class="btn btn-primary btn-lg" type="submit" id="submit-evaluation">
+                  <span>Evaluar con Astra</span>
+                  <svg class="icon" aria-hidden="true"><use href="#i-arrow-right"/></svg>
+                </button>
+                <button class="btn btn-quiet" type="button" data-go="escenarios">
+                  <svg class="icon" aria-hidden="true"><use href="#i-layers"/></svg>
+                  Ver escenarios
+                </button>
+              </div>
+            </form>
+
+            <aside class="check-aside" aria-label="Contexto del sistema">
+              <div class="card astra-panel">
+                <div class="astra-panel-head">
+                  <div class="mini-orb" aria-hidden="true"><span></span></div>
+                  <div><span class="kicker">Motor de evaluación</span><h3>Astra está lista</h3></div>
+                  <span class="chip chip-live"><span class="status-dot"></span> Local</span>
+                </div>
+                <p class="panel-lede">Cruza cuatro capas de señal. Ninguna decide sola y ninguna se usa para etiquetar a la persona.</p>
+                <ul class="layer-list">
+                  <li><span class="layer-index">01</span><div><strong>Autoreporte</strong><small>Ánimo, energía, estrés y sueño.</small></div><span class="layer-weight">32%</span></li>
+                  <li><span class="layer-index">02</span><div><strong>Descanso y carga</strong><small>Sueño, carga y horas extra.</small></div><span class="layer-weight">30%</span></li>
+                  <li><span class="layer-index">03</span><div><strong>Tono de interacción</strong><small>Kalif, con consentimiento.</small></div><span class="layer-weight">16%</span></li>
+                  <li><span class="layer-index">04</span><div><strong>Contexto operativo</strong><small>Ghost: agenda, foco, tendencia.</small></div><span class="layer-weight">22%</span></li>
+                </ul>
+                <div class="inline-note">
+                  <svg class="icon" aria-hidden="true"><use href="#i-shield"/></svg>
+                  <p><strong>No diagnostica.</strong> Ordena señales para abrir una conversación humana.</p>
+                </div>
+              </div>
+
+              <div class="card privacy-panel">
+                <div class="privacy-icon"><svg class="icon" aria-hidden="true"><use href="#i-lock"/></svg></div>
+                <div>
+                  <span class="kicker">Privacidad desde el diseño</span>
+                  <h3>El nombre se vuelve alias</h3>
+                  <p>El mensaje original no se devuelve. No se guarda nada en servidores para esta DEMO.</p>
+                  <div class="tag-row"><span>Alias</span><span>Sin persistencia</span><span>Opt-in</span></div>
+                </div>
+              </div>
+
+              <div class="tip-strip">
+                <svg class="icon" aria-hidden="true"><use href="#i-flask"/></svg>
+                <p><strong>Para la demo:</strong> abre <a href="#escenarios">Escenarios</a> y pulsa “Evaluar este caso”. La UI y n8n devuelven el mismo contrato JSON.</p>
+              </div>
+            </aside>
+          </div>
+        </section>
+
+        <!-- ==================== RESULTADO ==================== -->
+        <section class="view" data-view="resultado" id="view-resultado" hidden>
+          <div class="empty-result" id="empty-result">
+            <div class="empty-icon"><svg class="icon" aria-hidden="true"><use href="#i-pulse"/></svg></div>
+            <span class="kicker">Aún no hay resultado</span>
+            <h1>Primero necesitamos un chequeo</h1>
+            <p>Completa el formulario o carga uno de los seis escenarios. El resultado se calcula en tu navegador y no se guarda.</p>
+            <div class="empty-actions">
+              <button class="btn btn-primary" data-go="chequeo">Ir al chequeo</button>
+              <button class="btn btn-quiet" data-go="escenarios">Ver escenarios</button>
+            </div>
+          </div>
+          <div id="result-content" hidden>
+            <div class="result-head">
+              <div>
+                <div class="eyebrow"><span class="eyebrow-dot"></span> Resultado orientativo · no clínico</div>
+                <h1 id="result-title">Chequeo de Pepito</h1>
+                <p class="result-sub" id="result-sub">Aprendiz full-stack · Cohorte · hace un momento</p>
+              </div>
+              <div class="result-actions">
+                <button class="btn btn-quiet btn-sm" type="button" id="result-back" data-go="chequeo">
+                  <svg class="icon" aria-hidden="true"><use href="#i-refresh"/></svg> Volver al chequeo
+                </button>
+                <button class="btn btn-primary btn-sm" type="button" data-action="export-result">
+                  <svg class="icon" aria-hidden="true"><use href="#i-download"/></svg> Exportar JSON
+                </button>
+              </div>
+            </div>
+
+            <div class="result-grid">
+              <section class="card score-card" id="score-card" aria-labelledby="score-title">
+                <div class="score-top">
+                  <div>
+                    <span class="kicker" id="score-title">Probabilidad orientativa de baja disponibilidad</span>
+                    <div class="score-number-row">
+                      <div class="score-number"><span id="score-value">0</span><sup>%</sup></div>
+                      <div class="score-side">
+                        <span class="level-chip" id="score-level">Bajo</span>
+                        <span class="range-pill" id="score-range">Rango 14–28%</span>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="score-stamp" id="score-stamp">Simulación local</div>
+                </div>
+                <div class="risk-gauge" id="risk-gauge" role="img" aria-label="Probabilidad orientativa">
+                  <div class="risk-track">
+                    <span class="risk-zone zone-low"></span><span class="risk-zone zone-mid"></span><span class="risk-zone zone-high"></span><span class="risk-zone zone-alert"></span>
+                    <span class="risk-range" id="risk-range"></span>
+                    <span class="risk-marker" id="risk-marker"><span></span></span>
+                  </div>
+                  <div class="risk-labels"><span>0</span><span>30</span><span>50</span><span>70</span><span>100</span></div>
+                </div>
+                <p class="score-desc" id="score-desc"></p>
+                <p class="score-semantics" id="score-semantics"></p>
+                <div class="score-meta">
+                  <div class="mini-metric"><span>Claridad de señal</span><strong id="metric-clarity">Alta</strong></div>
+                  <div class="mini-metric"><span>Cobertura</span><strong id="metric-coverage">4 de 4</strong></div>
+                  <div class="mini-metric"><span>Auditoría</span><strong id="metric-audit">Bajo</strong></div>
+                </div>
+                <div class="score-disclaimer">
+                  <svg class="icon" aria-hidden="true"><use href="#i-shield"/></svg>
+                  <p id="score-disclaimer">No es un diagnóstico ni una sentencia. Comparte el resultado con la persona antes de actuar.</p>
+                </div>
+              </section>
+
+              <section class="card ethics-card" id="ethics-card" aria-labelledby="ethics-title">
+                <div class="card-head compact">
+                  <div class="title-with-icon">
+                    <span class="icon-orb"><svg class="icon" aria-hidden="true"><use href="#i-scale"/></svg></span>
+                    <div><span class="kicker">Guardrails</span><h3 id="ethics-title">Lectura ética</h3></div>
+                  </div>
+                  <span class="chip" id="ethics-level">Sesgo bajo</span>
+                </div>
+                <div class="ethics-summary">
+                  <div class="ethics-score" id="ethics-score">0</div>
+                  <div><strong id="ethics-count">0 controles en atención</strong><p id="ethics-note">Todas las comprobaciones están en orden.</p></div>
+                </div>
+                <div class="ethics-revision" id="ethics-revision">
+                  <svg class="icon" aria-hidden="true"><use href="#i-users"/></svg>
+                  <span>Revisión humana sugerida: <strong>no</strong></span>
+                </div>
+                <ul class="audit-list" id="audit-list"></ul>
+                <p class="fine-print" id="ethics-fine">La auditoría no certifica ausencia total de sesgo; revisa atributos protegidos, coherencia y uso previsto.</p>
+              </section>
+
+              <section class="card factors-card" id="factors-card" aria-labelledby="factors-title">
+                <div class="card-head compact">
+                  <div class="title-with-icon">
+                    <span class="icon-orb"><svg class="icon" aria-hidden="true"><use href="#i-brain"/></svg></span>
+                    <div><span class="kicker">Explicabilidad</span><h3 id="factors-title">Factores observados</h3></div>
+                  </div>
+                  <span class="chip">4 capas</span>
+                </div>
+                <p class="panel-lede">Cada barra es el puntaje de carga de una dimensión. Los puntajes no se suman de forma directa: el motor pondera, renormaliza y suaviza.</p>
+                <div class="factor-list" id="factor-list"></div>
+                <div class="key-factors">
+                  <span class="kicker">Lo que más pesó</span>
+                  <ul id="key-factors"></ul>
+                </div>
+              </section>
+
+              <section class="card rec-card" id="rec-card" aria-labelledby="rec-title">
+                <div class="card-head compact">
+                  <div class="title-with-icon">
+                    <span class="icon-orb icon-orb-warm"><svg class="icon" aria-hidden="true"><use href="#i-heart"/></svg></span>
+                    <div><span class="kicker">Siguiente paso</span><h3 id="rec-title">Apoyo sugerido</h3></div>
+                  </div>
+                  <button class="icon-btn" type="button" data-action="copy-plan" aria-label="Copiar plan de apoyo" title="Copiar plan">
+                    <svg class="icon" aria-hidden="true"><use href="#i-copy"/></svg>
+                  </button>
+                </div>
+                <h4 class="rec-heading" id="rec-heading">Mantener el acompañamiento habitual</h4>
+                <p class="rec-summary" id="rec-summary"></p>
+                <ol class="action-list" id="action-list"></ol>
+                <div class="avoid-box">
+                  <span class="avoid-title"><svg class="icon" aria-hidden="true"><use href="#i-eye-off"/></svg> Qué evitar</span>
+                  <ul id="avoid-list"></ul>
+                </div>
+                <div class="safety-note" id="safety-note">
+                  <svg class="icon" aria-hidden="true"><use href="#i-alert"/></svg>
+                  <p></p>
+                </div>
+                <div class="rec-actions">
+                  <button class="btn btn-quiet btn-sm" type="button" data-action="copy-plan"><svg class="icon" aria-hidden="true"><use href="#i-copy"/></svg> Copiar plan</button>
+                  <button class="btn btn-quiet btn-sm" type="button" data-action="open-json"><svg class="icon" aria-hidden="true"><use href="#i-file-json"/></svg> Ver JSON</button>
+                </div>
+              </section>
+
+              <section class="card trace-card" id="trace-card" aria-labelledby="trace-title">
+                <div class="card-head compact">
+                  <div class="title-with-icon">
+                    <span class="icon-orb"><svg class="icon" aria-hidden="true"><use href="#i-network"/></svg></span>
+                    <div><span class="kicker">Transparencia</span><h3 id="trace-title">Trazabilidad del resultado</h3></div>
+                  </div>
+                  <span class="chip" id="trace-mode">Simulación local</span>
+                </div>
+                <div class="trace-meta">
+                  <div><span>Request ID</span><strong id="trace-id">—</strong></div>
+                  <div><span>Generado</span><strong id="trace-date">—</strong></div>
+                  <div><span>Fuentes</span><strong id="trace-sources">—</strong></div>
+                  <div><span>Alias</span><strong id="trace-alias">—</strong></div>
+                </div>
+                <ol class="trace-flow" id="trace-flow">
+                  <li><span class="trace-node"><svg class="icon" aria-hidden="true"><use href="#i-lock"/></svg></span><strong>Anonimizar</strong><small>18 ms</small></li>
+                  <li><span class="trace-node"><svg class="icon" aria-hidden="true"><use href="#i-heart"/></svg></span><strong>Emocional</strong><small>240 ms</small></li>
+                  <li><span class="trace-node"><svg class="icon" aria-hidden="true"><use href="#i-scale"/></svg></span><strong>Sesgos</strong><small>180 ms</small></li>
+                  <li><span class="trace-node"><svg class="icon" aria-hidden="true"><use href="#i-ghost"/></svg></span><strong>Ghost/Kalif</strong><small>95 ms</small></li>
+                  <li><span class="trace-node"><svg class="icon" aria-hidden="true"><use href="#i-sparkles"/></svg></span><strong>Orquestar</strong><small>320 ms</small></li>
+                  <li><span class="trace-node"><svg class="icon" aria-hidden="true"><use href="#i-file-json"/></svg></span><strong>Contrato</strong><small>12 ms</small></li>
+                </ol>
+                <div class="trace-foot">
+                  <p><svg class="icon" aria-hidden="true"><use href="#i-info"/></svg> Los tiempos son simulados para la demo. No se guardó información en servidores.</p>
+                  <button class="btn btn-quiet btn-sm" type="button" data-action="open-json"><svg class="icon" aria-hidden="true"><use href="#i-code"/></svg> Inspeccionar contrato</button>
+                </div>
+              </section>
+            </div>
+            <p class="result-footer-note">Astra no decide por las personas. Ordena señales para que un equipo humano cuide mejor.</p>
+          </div>
+        </section>
+
+        <!-- ==================== ESCENARIOS ==================== -->
+        <section class="view" data-view="escenarios" id="view-escenarios" hidden>
+          <div class="page-hero">
+            <div>
+              <div class="eyebrow"><span class="eyebrow-dot"></span> Laboratorio de pruebas</div>
+              <h1>Seis historias para <em>contar la demo</em></h1>
+              <p class="page-lede">Cada escenario está listo para correr sin escribir código. Juntos muestran el rango completo: desde una jornada estable hasta una alerta preventiva y unas señales que se contradicen.</p>
+            </div>
+            <div class="hero-stat">
+              <strong>6</strong>
+              <span>escenarios<br>precargados</span>
+            </div>
+          </div>
+
+          <div class="scenario-grid" id="scenario-grid" aria-live="polite"></div>
+
+          <div class="card compare-card">
+            <div class="card-head">
+              <div><span class="kicker">Mapa de la demo</span><h2>Los seis resultados, lado a lado</h2></div>
+              <span class="chip">Calculado con el motor local</span>
+            </div>
+            <div class="table-wrap">
+              <table class="compare-table" id="compare-table">
+                <thead><tr><th>Escenario</th><th>Probabilidad</th><th>Nivel</th><th>Claridad</th><th>Auditoría</th><th></th></tr></thead>
+                <tbody></tbody>
+              </table>
+            </div>
+            <p class="fine-print">Los valores son deterministas para estos datos de prueba. Cambiar una señal puede mover el resultado; la incertidumbre se muestra siempre como un rango.</p>
+          </div>
+
+          <div class="scenario-foot">
+            <div class="inline-note"><svg class="icon" aria-hidden="true"><use href="#i-info"/></svg><p>Todos los nombres son ficticios. El escenario “Respuestas cortas” existe para vigilar un sesgo frecuente: confundir estilo seco con malestar.</p></div>
+            <button class="btn btn-quiet" data-go="integraciones">Ver el flujo en n8n <svg class="icon" aria-hidden="true"><use href="#i-arrow-right"/></svg></button>
+          </div>
+        </section>
+
+        <!-- ==================== INTEGRACIONES ==================== -->
+        <section class="view" data-view="integraciones" id="view-integraciones" hidden>
+          <div class="page-hero">
+            <div>
+              <div class="eyebrow"><span class="eyebrow-dot"></span> Ecosistema conectado</div>
+              <h1>Ghost, Kalif y el <em>cerebro Astra</em></h1>
+              <p class="page-lede">La DEMO maqueta el flujo completo en n8n: entrada, anonimización, tres subagentes, orquestación y un contrato JSON que la interfaz puede mostrar sin ambigüedad.</p>
+            </div>
+            <div class="integration-health">
+              <span class="status-dot"></span>
+              <strong>3 / 3</strong>
+              <span>servicios<br>en sandbox</span>
+            </div>
+          </div>
+
+          <div class="integration-grid">
+            <article class="card integration-card" data-integration="ghost">
+              <div class="integration-head">
+                <div class="integration-icon ghost"><svg class="icon" aria-hidden="true"><use href="#i-ghost"/></svg></div>
+                <div><span class="kicker">Contexto operativo</span><h2>Ghost</h2></div>
+                <span class="chip chip-live"><span class="status-dot"></span> Conectado</span>
+              </div>
+              <p class="integration-desc">Aporta una lectura agregada de la agenda, las interrupciones y los bloques de foco. Nunca lee código, teclas ni pantallas.</p>
+              <div class="integration-signals">
+                <div><span>Agenda</span><strong>35%</strong></div>
+                <div><span>Interrupciones</span><strong>25%</strong></div>
+                <div><span>Foco</span><strong>150 min</strong></div>
+              </div>
+              <div class="integration-scope">
+                <span class="kicker">Alcance de datos</span>
+                <ul><li>Métricas agregadas de calendario.</li><li>Bloques de concentración.</li><li>Sin acceso a contenido privado.</li></ul>
+              </div>
+              <div class="integration-foot">
+                <span><svg class="icon" aria-hidden="true"><use href="#i-clock"/></svg> Última señal: hace 2 min</span>
+                <label class="mini-switch"><input type="checkbox" id="toggle-ghost" checked><span class="switch" aria-hidden="true"></span><span>Incluir</span></label>
+              </div>
+            </article>
+
+            <article class="card integration-card" data-integration="kalif">
+              <div class="integration-head">
+                <div class="integration-icon kalif"><svg class="icon" aria-hidden="true"><use href="#i-kalif"/></svg></div>
+                <div><span class="kicker">Tono de interacción</span><h2>Kalif</h2></div>
+                <span class="chip chip-live"><span class="status-dot"></span> Conectado</span>
+              </div>
+              <p class="integration-desc">Resume el tono y la tendencia de los chequeos autorizados. La brevedad no se penaliza: solo baja la claridad de la señal.</p>
+              <div class="integration-signals">
+                <div><span>Tono</span><strong>+0.70</strong></div>
+                <div><span>Tendencia</span><strong>+0.6</strong></div>
+                <div><span>Retiro</span><strong>No</strong></div>
+              </div>
+              <div class="integration-scope">
+                <span class="kicker">Alcance de datos</span>
+                <ul><li>Chequeos con consentimiento.</li><li>Longitud y tono de respuesta.</li><li>Sin mensajes privados ajenos.</li></ul>
+              </div>
+              <div class="integration-foot">
+                <span><svg class="icon" aria-hidden="true"><use href="#i-clock"/></svg> Última señal: hace 1 min</span>
+                <label class="mini-switch"><input type="checkbox" id="toggle-kalif" checked><span class="switch" aria-hidden="true"></span><span>Incluir</span></label>
+              </div>
+            </article>
+
+            <article class="card integration-card astra-integration">
+              <div class="integration-head">
+                <div class="integration-icon astra"><svg class="icon" aria-hidden="true"><use href="#i-sparkles"/></svg></div>
+                <div><span class="kicker">Orquestador</span><h2>Astra 6.2</h2></div>
+                <span class="chip">Blueprint</span>
+              </div>
+              <p class="integration-desc">El orquestador reparte el análisis entre tres subagentes, consolida sus lecturas y redacta una respuesta ética. En la demo local se simula con reglas deterministas.</p>
+              <div class="agent-subgrid">
+                <span><svg class="icon" aria-hidden="true"><use href="#i-heart"/></svg><strong>Emocional</strong><small>Autoreporte y tono</small></span>
+                <span><svg class="icon" aria-hidden="true"><use href="#i-scale"/></svg><strong>Sesgos</strong><small>Auditoría y límites</small></span>
+                <span><svg class="icon" aria-hidden="true"><use href="#i-ghost"/></svg><strong>Contexto</strong><small>Ghost + Kalif</small></span>
+              </div>
+              <div class="integration-foot">
+                <span><svg class="icon" aria-hidden="true"><use href="#i-network"/></svg> n8n · 12 nodos</span>
+                <span class="code-pill">v1.0.0-demo</span>
+              </div>
+            </article>
+          </div>
+
+          <div class="card flow-card">
+            <div class="card-head">
+              <div><span class="kicker">Workflow maquetado</span><h2>Así viaja una señal dentro de n8n</h2></div>
+              <div class="flow-actions">
+                <a class="btn btn-quiet btn-sm" href="../n8n/workflow-demo-local.json" download>
+                  <svg class="icon" aria-hidden="true"><use href="#i-download"/></svg> Workflow local
+                </a>
+                <a class="btn btn-quiet btn-sm" href="../n8n/workflow-produccion-astra.json" download>
+                  <svg class="icon" aria-hidden="true"><use href="#i-download"/></svg> Blueprint IA
+                </a>
+              </div>
+            </div>
+            <div class="flow-canvas">
+              <div class="flow-stage" data-flow-node="entrada" tabindex="0" role="button" aria-pressed="false">
+                <span class="flow-icon"><svg class="icon" aria-hidden="true"><use href="#i-webhook"/></svg></span>
+                <strong>Entrada</strong><small>Webhook / formulario</small><span class="flow-tag">01</span>
+              </div>
+              <span class="flow-connector" aria-hidden="true"><i></i></span>
+              <div class="flow-stage" data-flow-node="normalizar" tabindex="0" role="button" aria-pressed="false">
+                <span class="flow-icon"><svg class="icon" aria-hidden="true"><use href="#i-lock"/></svg></span>
+                <strong>Normalizar</strong><small>Alias + rangos</small><span class="flow-tag">02</span>
+              </div>
+              <span class="flow-connector" aria-hidden="true"><i></i></span>
+              <div class="flow-stage flow-stage-cluster" data-flow-node="subagentes" tabindex="0" role="button" aria-pressed="false">
+                <div class="flow-cluster">
+                  <span class="flow-mini"><svg class="icon" aria-hidden="true"><use href="#i-heart"/></svg> Emocional</span>
+                  <span class="flow-mini"><svg class="icon" aria-hidden="true"><use href="#i-scale"/></svg> Sesgos</span>
+                  <span class="flow-mini"><svg class="icon" aria-hidden="true"><use href="#i-ghost"/></svg> Contexto</span>
+                </div>
+                <strong>Subagentes</strong><small>3 análisis en paralelo</small><span class="flow-tag">03</span>
+              </div>
+              <span class="flow-connector" aria-hidden="true"><i></i></span>
+              <div class="flow-stage flow-stage-astra" data-flow-node="orquestador" tabindex="0" role="button" aria-pressed="false">
+                <span class="flow-icon"><svg class="icon" aria-hidden="true"><use href="#i-sparkles"/></svg></span>
+                <strong>Astra 6.2</strong><small>Orquesta y decide</small><span class="flow-tag">04</span>
+              </div>
+              <span class="flow-connector" aria-hidden="true"><i></i></span>
+              <div class="flow-stage" data-flow-node="contrato" tabindex="0" role="button" aria-pressed="false">
+                <span class="flow-icon"><svg class="icon" aria-hidden="true"><use href="#i-file-json"/></svg></span>
+                <strong>Contrato</strong><small>Validación JSON</small><span class="flow-tag">05</span>
+              </div>
+              <span class="flow-connector" aria-hidden="true"><i></i></span>
+              <div class="flow-stage" data-flow-node="respuesta" tabindex="0" role="button" aria-pressed="false">
+                <span class="flow-icon"><svg class="icon" aria-hidden="true"><use href="#i-send"/></svg></span>
+                <strong>Respuesta</strong><small>UI o webhook</small><span class="flow-tag">06</span>
+              </div>
+            </div>
+            <div class="flow-detail" id="flow-detail" aria-live="polite">
+              <span class="kicker">Selecciona un nodo</span>
+              <p>Haz clic en cualquier etapa para ver qué entra, qué sale y qué guardrail aplica. El workflow completo está en la carpeta <code>/n8n</code>.</p>
+            </div>
+          </div>
+
+          <div class="integration-bottom">
+            <div class="card contract-card">
+              <div class="card-head compact">
+                <div><span class="kicker">Contrato compartido</span><h3>Entrada y salida del agente</h3></div>
+                <div class="tab-btn-group" role="tablist" aria-label="Contrato">
+                  <button class="tab-btn is-active" type="button" data-contract-tab="input" role="tab" aria-selected="true">Entrada</button>
+                  <button class="tab-btn" type="button" data-contract-tab="output" role="tab" aria-selected="false">Salida</button>
+                </div>
+              </div>
+              <pre class="code-preview" id="contract-preview"><code>—</code></pre>
+              <div class="contract-foot">
+                <span class="code-path">data/escenarios.json · escenario 01</span>
+                <div>
+                  <button class="icon-btn" type="button" data-action="copy-contract" aria-label="Copiar contrato" title="Copiar"><svg class="icon" aria-hidden="true"><use href="#i-copy"/></svg></button>
+                  <button class="icon-btn" type="button" data-action="download-contract" aria-label="Descargar contrato" title="Descargar"><svg class="icon" aria-hidden="true"><use href="#i-download"/></svg></button>
+                </div>
+              </div>
+            </div>
+
+            <div class="card runtime-card">
+              <div class="card-head compact"><div><span class="kicker">Runtime de la demo</span><h3>Estado del entorno</h3></div><span class="chip chip-live"><span class="status-dot"></span> Operativo</span></div>
+              <ul class="runtime-list">
+                <li><span>Modo por defecto</span><strong>Simulación local</strong></li>
+                <li><span>Credenciales requeridas</span><strong>Ninguna</strong></li>
+                <li><span>Webhook del workflow</span><code>POST /webhook/astra/evaluar</code></li>
+                <li><span>Contrato de salida</span><strong>v1.0.0-demo</strong></li>
+                <li><span>Persistencia</span><strong>Ninguna</strong></li>
+              </ul>
+              <div class="runtime-mode">
+                <label class="field">
+                  <span class="field-label">Conectar UI a n8n <span class="optional">opcional</span></span>
+                  <input id="webhook-url" type="url" placeholder="http://localhost:5678/webhook/astra/evaluar" autocomplete="off">
+                </label>
+                <div class="runtime-actions">
+                  <button class="btn btn-quiet btn-sm" type="button" id="save-webhook">Guardar URL</button>
+                  <button class="btn btn-quiet btn-sm" type="button" id="test-webhook">Probar</button>
+                </div>
+                <p class="fine-print" id="webhook-status">La UI funciona sin n8n. Si conectas el webhook, se usará ese resultado; ante cualquier error, vuelve al motor local.</p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== MÉTODO ==================== -->
+        <section class="view" data-view="metodo" id="view-metodo" hidden>
+          <div class="page-hero method-hero">
+            <div>
+              <div class="eyebrow"><span class="eyebrow-dot"></span> Marco de diseño</div>
+              <h1>Cómo piensa Astra<br><em>y qué no hará</em></h1>
+              <p class="page-lede">La probabilidad es una excusa para conversar, no un veredicto. Este proyecto prioriza la dignidad de la persona, la incertidumbre explícita y la revisión humana.</p>
+            </div>
+            <blockquote class="method-quote">“Una señal no es una sentencia.<br>Es una pregunta que hacemos con cuidado.”</blockquote>
+          </div>
+
+          <div class="method-grid">
+            <section class="card method-card method-weights">
+              <div class="card-head compact"><div><span class="kicker">Modelo</span><h3>Cuatro capas, un solo marco</h3></div><span class="chip">v1.0</span></div>
+              <p>El motor combina dimensiones con pesos explícitos y renormaliza cuando falta una fuente. No usa atributos protegidos ni datos clínicos.</p>
+              <div class="weight-bar" aria-hidden="true"><span style="width:32%"></span><span style="width:30%"></span><span style="width:16%"></span><span style="width:22%"></span></div>
+              <ul class="weight-list">
+                <li><span class="dot dot-mint"></span><strong>Autoreporte</strong><em>32%</em></li>
+                <li><span class="dot dot-blue"></span><strong>Descanso y carga</strong><em>30%</em></li>
+                <li><span class="dot dot-violet"></span><strong>Tono de interacción</strong><em>16%</em></li>
+                <li><span class="dot dot-amber"></span><strong>Contexto operativo</strong><em>22%</em></li>
+              </ul>
+              <div class="formula">p = 3 + 0,98 × Σ (puntaje × peso renormalizado)</div>
+              <p class="fine-print">El resultado se expresa como porcentaje central y rango. No está calibrado clínicamente: es un índice heurístico de demo.</p>
+            </section>
+
+            <section class="card method-card method-uncertainty">
+              <div class="card-head compact"><div><span class="kicker">Incertidumbre</span><h3>El rango también es información</h3></div><div class="uncertainty-icon"><svg class="icon" aria-hidden="true"><use href="#i-gauge"/></svg></div></div>
+              <p>La interfaz nunca muestra un número aislado. El ancho del rango crece cuando hay datos faltantes, respuestas breves, fuentes desactivadas o señales contradictorias.</p>
+              <div class="uncertainty-demo">
+                <div><span>Alta claridad</span><div class="mini-track"><i style="width:22%"></i></div><em>rango estrecho</em></div>
+                <div><span>Baja claridad</span><div class="mini-track mini-track-wide"><i style="width:64%"></i></div><em>rango amplio</em></div>
+              </div>
+              <p class="fine-print">Si la señal es débil, la respuesta correcta es preguntar más, no fingir precisión.</p>
+            </section>
+
+            <section class="card method-card method-guardrails">
+              <div class="card-head compact"><div><span class="kicker">Guardrails</span><h3>Seis controles antes de responder</h3></div><span class="icon-orb"><svg class="icon" aria-hidden="true"><use href="#i-shield"/></svg></span></div>
+              <ul class="check-list">
+                <li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg><span><strong>Atributos protegidos fuera.</strong> Género, edad, etnia, discapacidad, orientación y apariencia no entran al modelo.</span></li>
+                <li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg><span><strong>Brevedad no es riesgo.</strong> Solo aumenta la incertidumbre y se declara en la auditoría.</span></li>
+                <li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg><span><strong>Señales mixtas se muestran.</strong> La contradicción entre fuentes no se esconde.</span></li>
+                <li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg><span><strong>Datos faltantes declarados.</strong> Nunca se inventa una señal para completar el cuadro.</span></li>
+                <li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg><span><strong>Uso previsto limitado.</strong> Nada de sanciones, ranking o decisiones automáticas.</span></li>
+                <li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg><span><strong>Revisión humana.</strong> Toda alerta debe pasar por una conversación y un responsable.</span></li>
+              </ul>
+            </section>
+
+            <section class="card method-card method-limits">
+              <div class="card-head compact"><div><span class="kicker">Límites explícitos</span><h3>Lo que esta DEMO no hace</h3></div><span class="chip chip-warn">Importante</span></div>
+              <ul class="limit-list">
+                <li><span>×</span><div><strong>No diagnostica.</strong> No identifica depresión, ansiedad, burnout ni ninguna condición de salud.</div></li>
+                <li><span>×</span><div><strong>No detecta crisis.</strong> No sustituye protocolos de emergencia ni acompañamiento profesional.</div></li>
+                <li><span>×</span><div><strong>No evalúa desempeño.</strong> Un porcentaje no mide talento, productividad ni compromiso.</div></li>
+                <li><span>×</span><div><strong>No decide por el equipo.</strong> La salida es un insumo para una conversación humana.</div></li>
+              </ul>
+              <div class="safety-note static"><svg class="icon" aria-hidden="true"><use href="#i-alert"/></svg><p>Si hay riesgo inmediato, activa el protocolo humano de tu institución y contacta a los servicios de emergencia. Esta herramienta no es un canal de crisis.</p></div>
+            </section>
+
+            <section class="card method-card method-privacy">
+              <div class="card-head compact"><div><span class="kicker">Privacidad</span><h3>Mínimo dato, máximo cuidado</h3></div><span class="icon-orb"><svg class="icon" aria-hidden="true"><use href="#i-lock"/></svg></span></div>
+              <div class="privacy-grid">
+                <div><strong>Alias, no nombre</strong><p>El nombre completo se reemplaza por una inicial y un hash corto antes del análisis.</p></div>
+                <div><strong>Texto no devuelto</strong><p>El mensaje se resume en tono y longitud; no se publica ni se exporta.</p></div>
+                <div><strong>Cero persistencia</strong><p>La DEMO vive en el navegador. No hay base de datos ni historial.</p></div>
+                <div><strong>Consentimiento primero</strong><p>Sin autorización explícita, el motor bloquea la evaluación.</p></div>
+              </div>
+            </section>
+
+            <section class="card method-card method-team">
+              <div class="card-head compact"><div><span class="kicker">Equipo</span><h3>Tres aprendices, una demo</h3></div><span class="chip">Riwi · Semana 1</span></div>
+              <div class="team-list">
+                <div><span class="avatar">DP</span><div><strong>Daniel Pabón</strong><small>Lógica probabilística, agente e integración.</small></div></div>
+                <div><span class="avatar">CS</span><div><strong>Christian Suárez</strong><small>UX/UI y experiencia de la sala.</small></div></div>
+                <div><span class="avatar">SM</span><div><strong>Santiago Manjarrez</strong><small>Riesgos psicoemocionales, sesgos y pruebas.</small></div></div>
+              </div>
+              <div class="stack-row"><span>n8n</span><span>GPT-6.2 Astra</span><span>Ghost</span><span>Kalif</span><span>HTML/CSS/JS</span></div>
+              <p class="fine-print">Prototipo académico. No es un producto clínico ni un servicio de salud.</p>
+            </section>
+          </div>
+
+          <div class="method-foot">
+            <div><span class="kicker">Checklist ética</span><p>¿La persona puede decir que no? ¿Entiende para qué se usa? ¿Hay una conversación después? ¿Alguien puede impugnar el resultado? Si alguna respuesta es “no”, el sistema no está listo.</p></div>
+            <div class="method-actions">
+              <a class="btn btn-quiet" href="../docs/guia-cero-codigo.md" target="_blank" rel="noopener">Guía cero código <svg class="icon" aria-hidden="true"><use href="#i-arrow-up-right"/></svg></a>
+              <a class="btn btn-quiet" href="../README.md" target="_blank" rel="noopener">README <svg class="icon" aria-hidden="true"><use href="#i-arrow-up-right"/></svg></a>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <footer class="app-footer">
+        <p><strong>Astra · Sala de entrenamiento</strong> — prototipo académico de Daniel Pabón, Christian Suárez y Santiago Manjarrez.</p>
+        <p class="footer-note">Uso orientativo. Nunca diagnóstico. La decisión final es humana.</p>
+      </footer>
+    </div>
+  </div>
+
+  <div class="toast-stack" id="toasts" aria-live="polite" aria-atomic="false"></div>
+
+  <div class="processing" id="processing" hidden aria-hidden="true">
+    <div class="processing-card" role="status" aria-live="polite">
+      <div class="processing-orb" aria-hidden="true"><span></span></div>
+      <span class="kicker">Orquestando subagentes</span>
+      <h2>Estamos ordenando las señales</h2>
+      <ol class="processing-steps" id="processing-steps">
+        <li data-step="0"><span></span>Anonimizando y validando rangos</li>
+        <li data-step="1"><span></span>Subagente emocional en curso</li>
+        <li data-step="2"><span></span>Auditoría de sesgos y límites</li>
+        <li data-step="3"><span></span>Contexto Ghost y Kalif</li>
+        <li data-step="4"><span></span>Astra consolidando el contrato</li>
+      </ol>
+      <p class="processing-note">Ningún dato sale de este navegador en el modo local.</p>
+    </div>
+  </div>
+
+  <dialog class="json-dialog" id="json-dialog" aria-labelledby="json-title">
+    <div class="dialog-head">
+      <div><span class="kicker" id="json-kicker">Contrato JSON</span><h2 id="json-title">Resultado estructurado</h2></div>
+      <button class="icon-btn" type="button" data-action="close-dialog" aria-label="Cerrar"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button>
+    </div>
+    <pre class="dialog-code"><code id="json-code">—</code></pre>
+    <div class="dialog-foot">
+      <span id="json-file-name">astra-resultado.json</span>
+      <div>
+        <button class="btn btn-quiet btn-sm" type="button" data-action="copy-json"><svg class="icon" aria-hidden="true"><use href="#i-copy"/></svg> Copiar</button>
+        <button class="btn btn-primary btn-sm" type="button" data-action="download-json"><svg class="icon" aria-hidden="true"><use href="#i-download"/></svg> Descargar</button>
+      </div>
+    </div>
+  </dialog>
+
+  <script src="../agent-logic/motor.js"></script>
+  <script src="escenarios.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
