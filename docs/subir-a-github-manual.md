@@ -24,7 +24,7 @@ Hay dos caminos manuales. **Elige uno solo**, no mezcles los dos, para no duplic
 - [ ] Tienes acceso de escritura al repositorio con tu cuenta de GitHub.
 - [ ] No hay nombres reales ni datos personales en los archivos.
 
-La entrega tiene **43 archivos**: 38 de texto y 4 fuentes `.woff2`, más el documento consolidado `docs/entrega-completa.md`. El archivo más grande es ese documento, de menos de 1 MB. No hay archivos que superen el límite de GitHub.
+La entrega tiene **44 archivos**: 39 de texto y 4 fuentes `.woff2`, más el documento consolidado `docs/entrega-completa.md`. El archivo más grande es ese documento, de menos de 1 MB. No hay archivos que superen el límite de GitHub.
 
 ---
 
@@ -117,6 +117,7 @@ docs/contrato-json.md
 docs/entrega-completa.md
 docs/etica-y-limites.md
 docs/guia-cero-codigo.md
+docs/handoff-equipo.md
 docs/pruebas-y-verificacion.md
 docs/resumen-ejecutivo.md
 docs/roles-y-flujo.md
